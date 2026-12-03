@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CreateTicketProvider } from "../components/CreateTicketContext";
 import DashboardPage from "../pages/DashboardPage";
 import { mockFetch, renderWithProviders } from "./utils";
 
@@ -43,7 +44,11 @@ describe("DashboardPage", () => {
 
   it("clients see open tickets and can raise a ticket from the dashboard", async () => {
     mockFetch(routes(true));
-    renderWithProviders(<DashboardPage />);
+    renderWithProviders(
+      <CreateTicketProvider>
+        <DashboardPage />
+      </CreateTicketProvider>,
+    );
     expect(await screen.findByText("Open tickets")).toBeInTheDocument();
     expect(screen.queryByText("Waiting on you")).not.toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Raise a ticket" })).toBeInTheDocument();

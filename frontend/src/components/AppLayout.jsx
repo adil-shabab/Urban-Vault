@@ -1,68 +1,299 @@
-import { faArrowRightFromBracket } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRightFromBracket, faBell, faGauge, faPlus, faTicket } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { AppBar, Avatar, Box, Button, Container, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
-import { Link as RouterLink, Outlet } from "react-router-dom";
+import {
+  AppBar,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  ButtonBase,
+  Fab,
+  IconButton,
+  Paper,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import { Link as RouterLink, Outlet, useLocation } from "react-router-dom";
+import { useSummary } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_META } from "../icons";
 import { tokens } from "../theme";
+import { CreateTicketProvider, useCreateTicketDialog } from "./CreateTicketContext";
 import VaultMark from "./VaultMark";
 
-export default function AppLayout() {
-  const { user, logout } = useAuth();
-  const role = ROLE_META[user.role];
-  const place = user.department || user.client_office;
-  return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <AppBar position="sticky" elevation={0} sx={{ bgcolor: "primary.main" }}>
-        <Toolbar sx={{ gap: 2, minHeight: { xs: 60, sm: 66 } }}>
-          <Stack
-            component={RouterLink}
-            to="/dashboard"
-            direction="row"
-            spacing={1.25}
-            alignItems="center"
-            sx={{ color: "inherit", textDecoration: "none", flexGrow: 1, minWidth: 0 }}
-          >
-            <VaultMark size={30} />
-            <Typography variant="h6" noWrap sx={{ fontWeight: 800 }}>
-              Urban Vault <Box component="span" sx={{ fontWeight: 500, opacity: 0.65, display: { xs: "none", sm: "inline" } }}>Helpdesk</Box>
-            </Typography>
-          </Stack>
+const SIDEBAR = 248;
 
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box sx={{ textAlign: "right", display: { xs: "none", sm: "block" } }}>
-              <Typography variant="body2" fontWeight={700} lineHeight={1.25}>
-                {user.name}
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.7 }}>
-                {user.role_label}
-                {place ? `, ${place}` : ""}
-              </Typography>
-            </Box>
-            <Tooltip title={role?.title || user.role_label}>
-              <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.brass, color: tokens.ink, fontSize: 15 }}>
-                <FontAwesomeIcon icon={role?.icon} />
-              </Avatar>
-            </Tooltip>
-            <Tooltip title="Sign out and pick another account">
-              <Button
-                color="inherit"
-                onClick={logout}
-                aria-label="Switch user"
-                startIcon={<FontAwesomeIcon icon={faArrowRightFromBracket} />}
-                sx={{ minWidth: 0, opacity: 0.9, "& .MuiButton-startIcon": { mr: { xs: 0, sm: 1 } } }}
+function useNavItems() {
+  const { user } = useAuth();
+  const summary = useSummary();
+  const staff = user.role === "DEPT_POC" || user.role === "WORKER";
+  return [
+    { to: "/dashboard", label: "Dashboard", icon: faGauge, match: (p) => p.startsWith("/dashboard") },
+    {
+      to: "/tickets",
+      label: "Tickets",
+      icon: faTicket,
+      count: summary.data?.open,
+      match: (p, q) => p.startsWith("/tickets") && !q.includes("waiting_on_me=true"),
+    },
+    staff && {
+      to: "/tickets?waiting_on_me=true",
+      label: "Waiting on you",
+      icon: faBell,
+      count: summary.data?.waiting_on_me,
+      highlight: true,
+      match: (p, q) => p.startsWith("/tickets") && q.includes("waiting_on_me=true"),
+    },
+  ].filter(Boolean);
+}
+
+function Brand({ to = "/dashboard" }) {
+  return (
+    <Stack component={RouterLink} to={to} direction="row" spacing={1.25} alignItems="center" sx={{ color: "inherit", textDecoration: "none", minWidth: 0 }}>
+      <VaultMark size={34} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography noWrap sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.15 }}>
+          Urban Vault
+        </Typography>
+        <Typography noWrap sx={{ fontWeight: 500, fontSize: 12.5, opacity: 0.65, lineHeight: 1.2 }}>
+          Helpdesk
+        </Typography>
+      </Box>
+    </Stack>
+  );
+}
+
+function Sidebar() {
+  const { user, logout } = useAuth();
+  const { pathname, search } = useLocation();
+  const { canCreate, openCreate } = useCreateTicketDialog();
+  const items = useNavItems();
+  const role = ROLE_META[user.role];
+  return (
+    <Box
+      component="nav"
+      aria-label="Main"
+      sx={{
+        display: { xs: "none", md: "flex" },
+        flexDirection: "column",
+        position: "fixed",
+        inset: "0 auto 0 0",
+        width: SIDEBAR,
+        bgcolor: "primary.main",
+        color: "#fff",
+        px: 2,
+        py: 2.5,
+        zIndex: 1200,
+      }}
+    >
+      <Box sx={{ px: 1, mb: 3.5 }}>
+        <Brand />
+      </Box>
+
+      {canCreate && (
+        <Button
+          variant="contained"
+          color="secondary"
+          size="large"
+          startIcon={<FontAwesomeIcon icon={faPlus} />}
+          onClick={openCreate}
+          sx={{ mb: 2.5, fontWeight: 800 }}
+        >
+          Raise a ticket
+        </Button>
+      )}
+
+      <Stack spacing={0.5} component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+        {items.map((item) => {
+          const active = item.match(pathname, search);
+          return (
+            <li key={item.label}>
+              <ButtonBase
+                component={RouterLink}
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                sx={{
+                  width: "100%",
+                  justifyContent: "flex-start",
+                  gap: 1.5,
+                  px: 1.5,
+                  py: 1.15,
+                  borderRadius: "10px",
+                  color: active ? "#fff" : alpha("#fff", 0.72),
+                  bgcolor: active ? alpha("#fff", 0.1) : "transparent",
+                  fontWeight: active ? 750 : 600,
+                  fontSize: 15,
+                  "&:hover": { bgcolor: alpha("#fff", 0.07), color: "#fff" },
+                }}
               >
-                <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>
-                  Switch user
+                <Box sx={{ width: 20, textAlign: "center", color: active ? tokens.brass : "inherit" }}>
+                  <FontAwesomeIcon icon={item.icon} />
                 </Box>
-              </Button>
-            </Tooltip>
-          </Stack>
-        </Toolbar>
-      </AppBar>
-      <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, md: 3.5 } }}>
-        <Outlet />
-      </Container>
+                <Box sx={{ flex: 1, textAlign: "left" }}>{item.label}</Box>
+                {item.count > 0 && (
+                  <Box
+                    sx={{
+                      minWidth: 24,
+                      px: 0.75,
+                      py: 0.1,
+                      borderRadius: "999px",
+                      fontSize: 12,
+                      fontWeight: 800,
+                      textAlign: "center",
+                      bgcolor: item.highlight ? tokens.brass : alpha("#fff", 0.14),
+                      color: item.highlight ? tokens.ink : "#fff",
+                    }}
+                  >
+                    {item.count}
+                  </Box>
+                )}
+              </ButtonBase>
+            </li>
+          );
+        })}
+      </Stack>
+
+      <Box sx={{ flex: 1 }} />
+
+      <Paper sx={{ p: 1.5, bgcolor: alpha("#fff", 0.06), border: `1px solid ${alpha("#fff", 0.1)}`, color: "#fff" }}>
+        <Stack direction="row" spacing={1.25} alignItems="center">
+          <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.brass, color: tokens.ink, fontSize: 15 }}>
+            <FontAwesomeIcon icon={role?.icon} />
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={750} noWrap>
+              {user.name}
+            </Typography>
+            <Typography variant="caption" sx={{ opacity: 0.7, display: "block" }} noWrap>
+              {user.role_label}
+              {user.department || user.client_office ? `, ${user.department || user.client_office}` : ""}
+            </Typography>
+          </Box>
+        </Stack>
+        <Button
+          fullWidth
+          size="small"
+          onClick={logout}
+          startIcon={<FontAwesomeIcon icon={faArrowRightFromBracket} />}
+          sx={{ mt: 1.25, color: "#fff", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: alpha("#fff", 0.14) } }}
+        >
+          Switch user
+        </Button>
+      </Paper>
     </Box>
+  );
+}
+
+function MobileTopBar() {
+  const { user, logout } = useAuth();
+  const summary = useSummary();
+  const staff = user.role === "DEPT_POC" || user.role === "WORKER";
+  return (
+    <AppBar position="sticky" elevation={0} sx={{ display: { md: "none" } }}>
+      <Toolbar sx={{ gap: 1, minHeight: 58 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Brand />
+        </Box>
+        {staff && (
+          <Tooltip title="Waiting on you">
+            <IconButton component={RouterLink} to="/tickets?waiting_on_me=true" color="inherit" aria-label={`Waiting on you: ${summary.data?.waiting_on_me ?? 0}`}>
+              <Badge badgeContent={summary.data?.waiting_on_me} color="secondary" max={99}>
+                <FontAwesomeIcon icon={faBell} />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+        )}
+        <Tooltip title="Switch user">
+          <IconButton color="inherit" onClick={logout} aria-label="Switch user">
+            <FontAwesomeIcon icon={faArrowRightFromBracket} />
+          </IconButton>
+        </Tooltip>
+      </Toolbar>
+    </AppBar>
+  );
+}
+
+function MobileTabBar() {
+  const { pathname, search } = useLocation();
+  const { canCreate, openCreate } = useCreateTicketDialog();
+  const items = useNavItems();
+  return (
+    <Paper
+      component="nav"
+      aria-label="Main"
+      square
+      sx={{
+        display: { xs: "flex", md: "none" },
+        position: "fixed",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 1100,
+        borderTop: 1,
+        borderColor: "divider",
+        pb: "env(safe-area-inset-bottom)",
+        justifyContent: "space-around",
+        alignItems: "center",
+        height: 64,
+      }}
+    >
+      {items.slice(0, 1).concat(canCreate ? [{ create: true }] : [], items.slice(1)).map((item) =>
+        item.create ? (
+          <Fab key="create" color="secondary" aria-label="Raise a ticket" onClick={openCreate} sx={{ mt: -3.5, boxShadow: "0 6px 16px rgba(23,34,59,.25)" }}>
+            <FontAwesomeIcon icon={faPlus} size="lg" />
+          </Fab>
+        ) : (
+          <ButtonBase
+            key={item.label}
+            component={RouterLink}
+            to={item.to}
+            aria-current={item.match(pathname, search) ? "page" : undefined}
+            sx={{
+              flexDirection: "column",
+              gap: 0.4,
+              px: 1.5,
+              py: 0.75,
+              borderRadius: "10px",
+              fontSize: 11.5,
+              fontWeight: 700,
+              color: item.match(pathname, search) ? "primary.main" : "text.secondary",
+            }}
+          >
+            <Badge badgeContent={item.highlight ? item.count : 0} color="secondary" max={99}>
+              <FontAwesomeIcon icon={item.icon} style={{ fontSize: 18 }} />
+            </Badge>
+            {item.label}
+          </ButtonBase>
+        ),
+      )}
+    </Paper>
+  );
+}
+
+export default function AppLayout() {
+  return (
+    <CreateTicketProvider>
+      <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+        <Sidebar />
+        <MobileTopBar />
+        <Box
+          component="main"
+          sx={{
+            ml: { md: `${SIDEBAR}px` },
+            px: { xs: 2, sm: 3, lg: 5 },
+            pt: { xs: 2.5, md: 4 },
+            pb: { xs: 12, md: 6 }, // room for the mobile tab bar
+          }}
+        >
+          <Box sx={{ maxWidth: 1180, mx: "auto" }}>
+            <Outlet />
+          </Box>
+        </Box>
+        <MobileTabBar />
+      </Box>
+    </CreateTicketProvider>
   );
 }

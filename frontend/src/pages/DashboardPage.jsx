@@ -10,11 +10,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Alert, Box, Button, ButtonBase, Paper, Skeleton, Stack, Tooltip, Typography } from "@mui/material";
-import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { useDashboard, useMeta, useTickets } from "../api/hooks";
+import { useDashboard, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
-import CreateTicketDialog from "../components/CreateTicketDialog";
+import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import { BarList, TrendBars } from "../components/dashboard/charts";
 import StageBar from "../components/dashboard/StageBar";
 import IssueBadge from "../components/IssueBadge";
@@ -50,16 +49,16 @@ function Panel({ title, action, children, sx }) {
 
 function StatTile({ icon, value, label, hint, accent, to }) {
   const content = (
-    <Stack direction="row" spacing={1.75} alignItems="center" sx={{ width: "100%" }}>
+    <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.25, sm: 1.75 }} alignItems={{ xs: "flex-start", sm: "center" }} sx={{ width: "100%" }}>
       <Box
         sx={{
-          width: 46,
-          height: 46,
+          width: { xs: 38, sm: 46 },
+          height: { xs: 38, sm: 46 },
           borderRadius: "12px",
           display: "grid",
           placeItems: "center",
           flexShrink: 0,
-          fontSize: 18,
+          fontSize: { xs: 16, sm: 18 },
           bgcolor: accent ? tokens.brass : tokens.concrete,
           color: tokens.ink,
         }}
@@ -178,9 +177,8 @@ const formatHours = (h) => (h == null ? "–" : h < 24 ? `${Math.round(h)}h` : `
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const meta = useMeta();
+  const { canCreate, openCreate } = useCreateTicketDialog();
   const dash = useDashboard();
-  const [createOpen, setCreateOpen] = useState(false);
   const staff = user.role === "DEPT_POC" || user.role === "WORKER";
   // Staff see what's waiting on them; clients/FMs see the open tickets that have waited longest.
   const attention = useTickets(
@@ -218,8 +216,8 @@ export default function DashboardPage() {
             {subtitle}
           </Typography>
         </Box>
-        {meta.data?.can_create ? (
-          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={() => setCreateOpen(true)}>
+        {canCreate ? (
+          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={openCreate}>
             Raise a ticket
           </Button>
         ) : (
@@ -230,7 +228,7 @@ export default function DashboardPage() {
       </Stack>
 
       {/* Stat tiles */}
-      <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" } }}>
+      <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" } }}>
         {!d
           ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={92} />)
           : [
@@ -244,7 +242,7 @@ export default function DashboardPage() {
       </Box>
 
       {/* Attention + trend */}
-      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "minmax(0, 1.25fr) minmax(0, 1fr)" } }}>
+      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.25fr) minmax(0, 1fr)" } }}>
         <Panel
           title={staff ? "Needs your attention" : "Waiting the longest"}
           action={
@@ -270,7 +268,7 @@ export default function DashboardPage() {
       </Box>
 
       {/* Breakdowns + activity */}
-      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "repeat(3, minmax(0, 1fr))" } }}>
+      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" } }}>
         <Panel title="Open tickets by stage">
           {d ? <StageBar byStatus={d.by_status} onSelect={(s) => navigate(`/tickets?status=${s}`)} /> : <Skeleton variant="rounded" height={150} />}
         </Panel>
@@ -286,9 +284,6 @@ export default function DashboardPage() {
         <Panel title="Recent activity">{d ? <ActivityFeed items={d.recent_activity.slice(0, 4)} /> : <Skeleton variant="rounded" height={150} />}</Panel>
       </Box>
 
-      {createOpen && (
-        <CreateTicketDialog meta={meta.data} onClose={() => setCreateOpen(false)} onCreated={(t) => navigate(`/tickets/${t.id}`, { state: { created: true } })} />
-      )}
     </Stack>
   );
 }

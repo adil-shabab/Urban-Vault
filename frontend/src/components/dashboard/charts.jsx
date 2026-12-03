@@ -9,7 +9,8 @@ const dayFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short"
 const weekdayFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 /** Vertical bars: tickets raised per day. */
-export function TrendBars({ data, height = 210 }) {
+export function TrendBars({ data, height: fixedHeight }) {
+  const height = fixedHeight ?? (typeof window !== "undefined" && window.innerWidth < 600 ? 150 : 210);
   const max = Math.max(1, ...data.map((d) => d.count));
   const total = data.reduce((sum, d) => sum + d.count, 0);
   return (

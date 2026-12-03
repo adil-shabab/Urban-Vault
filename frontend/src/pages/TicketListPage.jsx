@@ -31,15 +31,14 @@ import {
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
-import CreateTicketDialog from "../components/CreateTicketDialog";
+import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import { STATUS_TEXT } from "../components/StatusChip";
 import TicketCard from "../components/TicketCard";
 import { STATUS_ICONS } from "../icons";
 import { tokens } from "../theme";
-import { greeting } from "../utils/format";
 
 const PAGE_SIZE = 10;
 const FILTER_KEYS = ["client", "department", "facility_manager"];
@@ -142,10 +141,9 @@ function EmptyState({ icon, title, text, action }) {
 export default function TicketListPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
   const meta = useMeta();
   const summary = useSummary();
-  const [createOpen, setCreateOpen] = useState(false);
+  const { openCreate } = useCreateTicketDialog();
   const location = useLocation();
   const [toast, setToast] = useState(location.state?.toast || null);
 
@@ -235,7 +233,7 @@ export default function TicketListPage() {
       title: "No open tickets",
       text: m?.can_create ? "Everything is working. If something breaks, raise a ticket." : "Nothing here right now.",
       action: m?.can_create && (
-        <Button variant="contained" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={() => setCreateOpen(true)}>
+        <Button variant="contained" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={openCreate}>
           Raise a ticket
         </Button>
       ),
@@ -247,18 +245,18 @@ export default function TicketListPage() {
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between" alignItems={{ sm: "flex-end" }}>
         <Box>
           <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" } }}>
-            {greeting()}, {user.name.split(" ")[0]}
+            {waitingOnMe ? "Waiting on you" : "Tickets"}
           </Typography>
           <Typography color="text.secondary">{SUBTITLES[user.role]?.(user)}</Typography>
         </Box>
         {m?.can_create && (
-          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={() => setCreateOpen(true)}>
+          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={openCreate}>
             Raise a ticket
           </Button>
         )}
       </Stack>
 
-      <Box sx={{ display: "flex", gap: 1.25, overflowX: "auto", pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 } }} role="group" aria-label="Ticket views">
+      <Box sx={{ display: "flex", gap: 1.25, overflowX: "auto", pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }} role="group" aria-label="Ticket views">
         {views.map((v) => (
           <Counter
             key={v.label}
@@ -294,7 +292,7 @@ export default function TicketListPage() {
             }}
           />
           {filterDefs.map((f) => (
-            <FilterSelect key={f.key} {...f} value={filters[f.key]} onChange={(v) => update({ [f.key]: v })} />
+            <FilterSelect key={f.key} label={f.label} icon={f.icon} options={f.options} value={filters[f.key]} onChange={(v) => update({ [f.key]: v })} />
           ))}
           <Button
             variant="outlined"
@@ -365,19 +363,12 @@ export default function TicketListPage() {
         )
       )}
 
-      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} sx={{ bottom: { xs: 84, md: 24 } }}>
         <Alert severity="success" variant="filled" onClose={() => setToast(null)}>
           {toast}
         </Alert>
       </Snackbar>
 
-      {createOpen && (
-        <CreateTicketDialog
-          meta={m}
-          onClose={() => setCreateOpen(false)}
-          onCreated={(ticket) => navigate(`/tickets/${ticket.id}`, { state: { created: true } })}
-        />
-      )}
     </Stack>
   );
 }

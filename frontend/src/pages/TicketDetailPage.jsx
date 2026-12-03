@@ -140,7 +140,7 @@ export default function TicketDetailPage() {
 
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "minmax(0, 1fr) 340px" }, alignItems: "start" }}>
         {/* Sidebar first in the DOM on mobile so the next step is visible without scrolling */}
-        <Stack spacing={2} sx={{ order: { md: 2 }, position: { md: "sticky" }, top: { md: 86 } }}>
+        <Stack spacing={2} sx={{ order: { md: 2 }, position: { md: "sticky" }, top: { md: 24 } }}>
           <TicketActions
             ticket={t}
             departments={meta.data?.departments}
@@ -203,6 +203,7 @@ export default function TicketDetailPage() {
         autoHideDuration={4000}
         onClose={() => setToast(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={{ bottom: { xs: 84, md: 24 } }}
       >
         <Alert severity="success" variant="filled" onClose={() => setToast(null)} icon={<FontAwesomeIcon icon={faCircleCheck} />}>
           {toast}
