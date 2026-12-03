@@ -9,6 +9,7 @@ import {
   faPlus,
   faRotateRight,
   faSitemap,
+  faSliders,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -53,44 +54,46 @@ const SUBTITLES = {
 
 /** One counter in the status strip. It is also a filter toggle. */
 function Counter({ icon, label, count, color, active, onClick, highlight }) {
+  // A pill filter, like the buttons on urbanvault.in. Active = black pill.
   return (
     <ButtonBase
       onClick={onClick}
       aria-pressed={active}
       sx={{
-        flex: "1 0 150px",
-        justifyContent: "flex-start",
-        alignItems: "flex-start", // numbers line up even when a label wraps
-        gap: 1.5,
-        p: 2,
-        borderRadius: "14px",
-        border: "1.5px solid",
-        borderColor: active ? color : highlight ? tokens.accent : "divider",
-        bgcolor: active ? alpha(color, 0.08) : highlight ? tokens.accentSoft : "#fff",
-        textAlign: "left",
-        transition: "border-color .15s, background-color .15s",
-        "&:hover": { borderColor: color },
+        flexShrink: 0,
+        gap: 1,
+        pl: 1.5,
+        pr: 0.75,
+        height: 40,
+        borderRadius: "999px",
+        border: "1px solid",
+        borderColor: active ? tokens.ink : highlight ? tokens.accent : "divider",
+        bgcolor: active ? tokens.ink : highlight ? tokens.accentSoft : "#fff",
+        color: active ? "#fff" : "text.primary",
+        fontSize: 14,
+        fontWeight: 650,
+        whiteSpace: "nowrap",
+        transition: "background-color .15s, border-color .15s",
+        "&:hover": { borderColor: tokens.ink },
       }}
     >
+      <FontAwesomeIcon icon={icon} style={{ color: active ? "#fff" : highlight ? tokens.accent : color, width: 14 }} />
+      {label}
       <Box
+        component="span"
         sx={{
-          width: 36,
-          height: 36,
-          borderRadius: "10px",
-          display: "grid",
-          placeItems: "center",
-          color: highlight ? tokens.ink : color,
-          bgcolor: highlight ? tokens.accent : alpha(color, 0.12),
-          flexShrink: 0,
+          minWidth: 26,
+          px: 0.75,
+          py: 0.15,
+          borderRadius: "999px",
+          fontSize: 12.5,
+          fontWeight: 800,
+          textAlign: "center",
+          bgcolor: active ? alpha("#fff", 0.18) : highlight ? tokens.accent : tokens.concrete,
+          color: active || highlight ? "#fff" : "text.primary",
         }}
       >
-        <FontAwesomeIcon icon={icon} />
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{count ?? "–"}</Typography>
-        <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 650, lineHeight: 1.2, display: "block" }}>
-          {label}
-        </Typography>
+        {count ?? "–"}
       </Box>
     </ButtonBase>
   );
@@ -127,7 +130,7 @@ function FilterSelect({ label, icon, value, onChange, options }) {
 
 function EmptyState({ icon, title, text, action }) {
   return (
-    <Paper variant="outlined" sx={{ py: 6, px: 3, textAlign: "center" }}>
+    <Paper sx={{ py: 6, px: 3, textAlign: "center", borderRadius: "20px", boxShadow: "0 1px 2px rgba(16,24,40,.04)" }}>
       <Box sx={{ fontSize: 34, color: tokens.accent, mb: 1 }}>
         <FontAwesomeIcon icon={icon} />
       </Box>
@@ -167,6 +170,7 @@ export default function TicketListPage() {
 
   // Debounce the search box so we don't hit the API on every keystroke.
   const [searchInput, setSearchInput] = useState(search);
+  const [showFilters, setShowFilters] = useState(false);
   useEffect(() => setSearchInput(search), [search]);
   useEffect(() => {
     const id = setTimeout(() => searchInput.trim() !== search && update({ search: searchInput.trim() }), 350);
@@ -200,6 +204,7 @@ export default function TicketListPage() {
     },
   ].filter((f) => f.options.length > 1 || filters[f.key]); // a filter with one option is noise
 
+  const filterCount = filterDefs.filter((f) => filters[f.key]).length;
   const activeChips = [
     search && { key: "search", label: `“${search}”` },
     ...filterDefs.filter((f) => filters[f.key]).map((f) => ({
@@ -248,7 +253,7 @@ export default function TicketListPage() {
         subtitle={SUBTITLES[user.role]?.(user)}
       />
 
-      <Box sx={{ display: "flex", gap: 1.5, overflowX: "auto", pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }} role="group" aria-label="Ticket views">
+      <Box sx={{ display: "flex", flexWrap: { xs: "nowrap", md: "wrap" }, gap: 1, overflowX: { xs: "auto", md: "visible" }, pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }} role="group" aria-label="Ticket views">
         {views.map((v) => (
           <Counter
             key={v.label}
@@ -259,16 +264,17 @@ export default function TicketListPage() {
         ))}
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper sx={{ p: { xs: 1.5, md: 2 }, borderRadius: "20px", boxShadow: "0 1px 2px rgba(16,24,40,.04)" }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
+          <Stack direction="row" spacing={1} sx={{ flexGrow: 1, minWidth: 0 }}>
           <TextField
             size="small"
             id={SEARCH_INPUT_ID}
             autoFocus={Boolean(location.state?.focusSearch)}
-            placeholder="Search issues, e.g. AC or Wi-Fi"
+            placeholder="Search issues"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            sx={{ flexGrow: 1 }}
+            sx={{ flexGrow: 1, minWidth: 0 }}
             inputProps={{ "aria-label": "Search tickets" }}
             InputProps={{
               startAdornment: (
@@ -291,6 +297,25 @@ export default function TicketListPage() {
               ),
             }}
           />
+            <Button
+              variant="outlined"
+              color="inherit"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-controls="ticket-filters"
+              startIcon={<FontAwesomeIcon icon={faSliders} />}
+              sx={{ display: { md: "none" }, borderColor: "divider", flexShrink: 0 }}
+            >
+              Filters{filterCount ? ` (${filterCount})` : ""}
+            </Button>
+          </Stack>
+          <Stack
+            id="ticket-filters"
+            direction={{ xs: "column", md: "row" }}
+            spacing={1.5}
+            alignItems={{ md: "center" }}
+            sx={{ display: { xs: showFilters ? "flex" : "none", md: "flex" } }}
+          >
           {filterDefs.map((f) => (
             <FilterSelect key={f.key} label={f.label} icon={f.icon} options={f.options} value={filters[f.key]} onChange={(v) => update({ [f.key]: v })} />
           ))}
@@ -303,6 +328,7 @@ export default function TicketListPage() {
           >
             {ordering === "-created_at" ? "Newest first" : "Oldest first"}
           </Button>
+          </Stack>
         </Stack>
         {activeChips.length > 0 && (
           <Stack direction="row" spacing={1} mt={1.25} flexWrap="wrap" useFlexGap alignItems="center">

@@ -305,9 +305,12 @@ export default function TicketActions({ ticket, departments = [], onForwarded = 
 
   return (
     <Paper
-      variant="outlined"
       aria-label="Next step"
-      sx={{ overflow: "hidden", ...(yourTurn && { borderColor: tokens.accent, boxShadow: `0 0 0 1px ${tokens.accent}` }) }}
+      sx={{
+        overflow: "hidden",
+        borderRadius: "20px",
+        boxShadow: yourTurn ? `inset 0 0 0 1.5px ${tokens.accent}` : "0 1px 2px rgba(16,24,40,.04)",
+      }}
     >
       <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: yourTurn ? tokens.accentSoft : tokens.concrete }}>
         <FontAwesomeIcon icon={yourTurn ? faBell : faHourglassHalf} color={yourTurn ? tokens.accent : tokens.muted} />

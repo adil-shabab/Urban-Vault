@@ -32,7 +32,7 @@ function Person({ label, person, highlight }) {
   if (!person) return null;
   return (
     <Stack direction="row" spacing={1.25} alignItems="center">
-      <Avatar sx={{ width: 34, height: 34, fontSize: 13, bgcolor: highlight ? tokens.accent : "primary.main", color: highlight ? tokens.ink : "#fff" }}>
+      <Avatar sx={{ width: 34, height: 34, fontSize: 13, bgcolor: highlight ? tokens.accent : "primary.main", color: "#fff", ...(highlight && { boxShadow: `0 0 0 3px ${tokens.accentSoft}` }) }}>
         {initials(person.name)}
       </Avatar>
       <Box sx={{ minWidth: 0 }}>

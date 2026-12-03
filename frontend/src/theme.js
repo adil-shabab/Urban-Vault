@@ -83,6 +83,6 @@ export const theme = createTheme({
     MuiTab: { styleOverrides: { root: { textTransform: "none", fontWeight: 700, minHeight: 48 } } },
     MuiChip: { styleOverrides: { root: { fontWeight: 650 } } },
     MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: tokens.ink, fontSize: 12 } } },
-    MuiDialog: { styleOverrides: { paper: { borderRadius: 16 } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 24 }, paperFullScreen: { borderRadius: 0 } } },
   },
 });
