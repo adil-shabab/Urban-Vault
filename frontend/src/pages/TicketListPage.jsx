@@ -134,7 +134,7 @@ function EmptyState({ icon, title, text, action }) {
       <Box sx={{ fontSize: 34, color: tokens.accent, mb: 1 }}>
         <FontAwesomeIcon icon={icon} />
       </Box>
-      <Typography variant="h5">{title}</Typography>
+      <Typography variant="h5" component="h2">{title}</Typography>
       <Typography color="text.secondary" sx={{ maxWidth: 420, mx: "auto", mt: 0.5 }}>
         {text}
       </Typography>

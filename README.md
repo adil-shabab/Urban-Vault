@@ -11,6 +11,10 @@ ticket page with a progress rail, the next step you can take, and the full timel
 get a bottom tab bar with a "Raise a ticket" button. Keyboard shortcuts: `N` new ticket, `/` search, `G` then `D`/`T`
 to jump, `?` for the list.
 
+**Design:** follows the Urban Vault brand (urbanvault.in): the UV logo (`urban-vault-logo.svg`, drawn as an inline
+SVG so it can be black on white or white on black), black and white with the brand's light section grey, one amber
+accent kept for "this needs you", Plus Jakarta Sans, and pill-shaped buttons. Every text colour meets WCAG AA (4.5:1).
+
 **Stack:** Django 5.2 · Django REST Framework · PostgreSQL 16 · Redis 7 · Celery 5 · React 18 · Material UI 6 ·
 React Query · Vite · Docker Compose
 
@@ -227,7 +231,7 @@ cd frontend && npm test                   # 24 tests (or: docker compose exec fr
 | Celery | queued only after commit; retried then sent; marked FAILED after max retries; duplicate execution sends once; broker outage doesn't break the action |
 | Data / constraints | DB check constraints, reproducible seed, constant query count on the list |
 | Frontend | CTA panel follows `allowed_actions`; create form validation; floors only for multi-floor offices; no double submit; API error handling; timeline tabs; dashboard per role; navigation per role; keyboard shortcuts (and not while typing); recently viewed |
-| Accessibility | axe-core in the test suite (structure, landmarks, headings, labels). In a real browser, axe-core was run on dashboard, list and ticket page for all 4 roles at 1440px and 390px (24 checks): 0 violations, no horizontal overflow. Status text colours meet WCAG AA 4.5:1; status is never shown by colour alone (icon + label). Skip link, visible focus ring, reduced-motion respected |
+| Accessibility | axe-core in the test suite (structure, landmarks, headings, labels). In a real browser, axe-core was run on login, dashboard, ticket list, "waiting on you" and ticket page for all 4 roles at 1440px and 390px (34 checks): 0 violations, no horizontal overflow, no console errors. Status text colours meet WCAG AA 4.5:1; status is never shown by colour alone (icon + label). Skip link, visible focus ring, reduced-motion respected |
 
 ## 12. Deploying on AWS (plan)
 

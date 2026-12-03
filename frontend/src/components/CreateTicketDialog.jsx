@@ -105,7 +105,7 @@ function LiftButton({ label, selected, onClick }) {
         borderColor: selected ? tokens.accent : "divider",
         bgcolor: selected ? tokens.ink : "#fff",
         color: selected ? tokens.accent : tokens.ink,
-        boxShadow: selected ? `0 0 0 4px ${alpha(tokens.accent, 0.25)}` : "inset 0 -2px 0 rgba(23,34,59,.08)",
+        boxShadow: selected ? `0 0 0 4px ${alpha(tokens.accent, 0.25)}` : "inset 0 -2px 0 rgba(0,0,0,.08)",
         transition: "all .15s",
       }}
     >

@@ -31,7 +31,7 @@ export function ToastProvider({ children }) {
             variant="filled"
             onClose={close}
             icon={<FontAwesomeIcon icon={ICONS[toast.severity]} />}
-            sx={{ alignItems: "center", minWidth: { sm: 360 }, boxShadow: "0 10px 30px rgba(23,34,59,.25)" }}
+            sx={{ alignItems: "center", minWidth: { sm: 360 }, boxShadow: "0 10px 30px rgba(0,0,0,.25)" }}
           >
             {toast.message}
           </Alert>
