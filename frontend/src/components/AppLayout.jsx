@@ -26,7 +26,7 @@ import { tokens } from "../theme";
 import { CreateTicketProvider, useCreateTicketDialog } from "./CreateTicketContext";
 import { ShortcutsDialog, useKeyboardShortcuts } from "./KeyboardShortcuts";
 import { ToastProvider } from "./ToastContext";
-import VaultMark from "./VaultMark";
+import UVLogo from "./UVLogo";
 
 const SIDEBAR = 248;
 
@@ -57,15 +57,11 @@ function useNavItems() {
 function Brand({ to = "/dashboard" }) {
   return (
     <Stack component={RouterLink} to={to} direction="row" spacing={1.25} alignItems="center" sx={{ color: "inherit", textDecoration: "none", minWidth: 0 }}>
-      <VaultMark size={34} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography noWrap sx={{ fontWeight: 800, fontSize: 16, lineHeight: 1.15 }}>
-          Urban Vault
-        </Typography>
-        <Typography noWrap sx={{ fontWeight: 500, fontSize: 12.5, opacity: 0.65, lineHeight: 1.2 }}>
-          Helpdesk
-        </Typography>
-      </Box>
+      <UVLogo height={24} />
+      <Box sx={{ width: "1px", height: 20, bgcolor: "currentColor", opacity: 0.25 }} />
+      <Typography noWrap sx={{ fontWeight: 600, fontSize: 15, opacity: 0.8 }}>
+        Helpdesk
+      </Typography>
     </Stack>
   );
 }
@@ -186,7 +182,7 @@ function Sidebar({ onShowShortcuts }) {
                   "&:hover": { bgcolor: alpha("#fff", 0.07), color: "#fff" },
                 }}
               >
-                <Box sx={{ width: 20, textAlign: "center", color: active ? tokens.brass : "inherit" }}>
+                <Box sx={{ width: 20, textAlign: "center", color: active ? tokens.accent : "inherit" }}>
                   <FontAwesomeIcon icon={item.icon} />
                 </Box>
                 <Box sx={{ flex: 1, textAlign: "left" }}>{item.label}</Box>
@@ -200,7 +196,7 @@ function Sidebar({ onShowShortcuts }) {
                       fontSize: 12,
                       fontWeight: 800,
                       textAlign: "center",
-                      bgcolor: item.highlight ? tokens.brass : alpha("#fff", 0.14),
+                      bgcolor: item.highlight ? tokens.accent : alpha("#fff", 0.14),
                       color: item.highlight ? tokens.ink : "#fff",
                     }}
                   >
@@ -230,7 +226,7 @@ function Sidebar({ onShowShortcuts }) {
 
       <Paper sx={{ p: 1.5, bgcolor: alpha("#fff", 0.06), border: `1px solid ${alpha("#fff", 0.1)}`, color: "#fff" }}>
         <Stack direction="row" spacing={1.25} alignItems="center">
-          <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.brass, color: tokens.ink, fontSize: 15 }}>
+          <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.accent, color: tokens.ink, fontSize: 15 }}>
             <FontAwesomeIcon icon={role?.icon} />
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
@@ -361,7 +357,7 @@ function Shell() {
           px: 2,
           py: 1,
           borderRadius: "8px",
-          bgcolor: tokens.brass,
+          bgcolor: tokens.accent,
           color: tokens.ink,
           fontWeight: 800,
           textDecoration: "none",

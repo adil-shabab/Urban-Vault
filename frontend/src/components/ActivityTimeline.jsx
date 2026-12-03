@@ -49,8 +49,8 @@ function ActivityItem({ item, last }) {
           display: "grid",
           placeItems: "center",
           fontSize: 14,
-          bgcolor: isComment ? tokens.brassSoft : item.actor ? tokens.ink : tokens.concrete,
-          color: isComment ? tokens.ink : item.actor ? tokens.brass : tokens.muted,
+          bgcolor: isComment ? tokens.accentSoft : item.actor ? tokens.ink : tokens.concrete,
+          color: isComment ? tokens.ink : item.actor ? tokens.accent : tokens.muted,
           border: item.actor ? "none" : `2px dashed ${tokens.line}`,
         }}
       >

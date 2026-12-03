@@ -65,8 +65,8 @@ function Counter({ icon, label, count, color, active, onClick, highlight }) {
         p: 2,
         borderRadius: "14px",
         border: "1.5px solid",
-        borderColor: active ? color : highlight ? tokens.brass : "divider",
-        bgcolor: active ? alpha(color, 0.08) : highlight ? tokens.brassSoft : "#fff",
+        borderColor: active ? color : highlight ? tokens.accent : "divider",
+        bgcolor: active ? alpha(color, 0.08) : highlight ? tokens.accentSoft : "#fff",
         textAlign: "left",
         transition: "border-color .15s, background-color .15s",
         "&:hover": { borderColor: color },
@@ -80,7 +80,7 @@ function Counter({ icon, label, count, color, active, onClick, highlight }) {
           display: "grid",
           placeItems: "center",
           color: highlight ? tokens.ink : color,
-          bgcolor: highlight ? tokens.brass : alpha(color, 0.12),
+          bgcolor: highlight ? tokens.accent : alpha(color, 0.12),
           flexShrink: 0,
         }}
       >
@@ -128,7 +128,7 @@ function FilterSelect({ label, icon, value, onChange, options }) {
 function EmptyState({ icon, title, text, action }) {
   return (
     <Paper variant="outlined" sx={{ py: 6, px: 3, textAlign: "center" }}>
-      <Box sx={{ fontSize: 34, color: tokens.brass, mb: 1 }}>
+      <Box sx={{ fontSize: 34, color: tokens.accent, mb: 1 }}>
         <FontAwesomeIcon icon={icon} />
       </Box>
       <Typography variant="h5">{title}</Typography>
@@ -211,7 +211,7 @@ export default function TicketListPage() {
 
   const viewIsActive = (v) => v.tab === tab && (v.status || "") === status && Boolean(v.waiting) === waitingOnMe;
   const views = [
-    canBeWaitedOn && { tab: "open", waiting: true, label: "Waiting on you", icon: faBell, color: tokens.brass, count: s?.waiting_on_me, highlight: true },
+    canBeWaitedOn && { tab: "open", waiting: true, label: "Waiting on you", icon: faBell, color: tokens.accent, count: s?.waiting_on_me, highlight: true },
     { tab: "open", label: "All open", icon: faSitemap, color: tokens.ink, count: s?.open },
     ...["PENDING_ASSIGNMENT", "PENDING_ASSESSMENT", "PENDING_POC_REVIEW"].map((st) => ({
       tab: "open",

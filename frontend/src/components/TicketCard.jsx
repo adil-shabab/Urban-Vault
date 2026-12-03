@@ -30,7 +30,7 @@ export default function TicketCard({ ticket }) {
       sx={{
         overflow: "hidden",
         borderLeft: `4px solid ${statusColor}`,
-        ...(ticket.action_required && { borderColor: tokens.brass, borderLeftColor: statusColor, boxShadow: `0 0 0 1px ${tokens.brass}` }),
+        ...(ticket.action_required && { borderColor: tokens.accent, borderLeftColor: statusColor, boxShadow: `0 0 0 1px ${tokens.accent}` }),
       }}
     >
       <CardActionArea component={RouterLink} to={`/tickets/${ticket.id}`} sx={{ p: { xs: 1.75, sm: 2 } }}>

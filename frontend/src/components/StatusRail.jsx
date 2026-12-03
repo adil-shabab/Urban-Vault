@@ -67,10 +67,10 @@ export default function StatusRail({ status }) {
                 placeItems: "center",
                 fontSize: 14,
                 border: "3px solid",
-                borderColor: isCurrent ? tokens.brass : color,
+                borderColor: isCurrent ? tokens.accent : color,
                 bgcolor: done ? tokens.ink : isCurrent ? "#fff" : "#fff",
-                color: done ? tokens.brass : isCurrent ? color : tokens.muted,
-                boxShadow: isCurrent ? `0 0 0 5px ${tokens.brassSoft}` : "none",
+                color: done ? tokens.accent : isCurrent ? color : tokens.muted,
+                boxShadow: isCurrent ? `0 0 0 5px ${tokens.accentSoft}` : "none",
               }}
             >
               <FontAwesomeIcon icon={done && !isCurrent ? faCheck : step.icon} />

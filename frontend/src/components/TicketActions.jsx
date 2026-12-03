@@ -95,7 +95,7 @@ const IconLead = ({ icon, selected }) => (
       placeItems: "center",
       flexShrink: 0,
       bgcolor: selected ? "primary.main" : tokens.concrete,
-      color: selected ? tokens.brass : tokens.ink,
+      color: selected ? tokens.accent : tokens.ink,
     }}
   >
     <FontAwesomeIcon icon={icon} />
@@ -307,10 +307,10 @@ export default function TicketActions({ ticket, departments = [], onForwarded = 
     <Paper
       variant="outlined"
       aria-label="Next step"
-      sx={{ overflow: "hidden", ...(yourTurn && { borderColor: tokens.brass, boxShadow: `0 0 0 1px ${tokens.brass}` }) }}
+      sx={{ overflow: "hidden", ...(yourTurn && { borderColor: tokens.accent, boxShadow: `0 0 0 1px ${tokens.accent}` }) }}
     >
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: yourTurn ? tokens.brassSoft : tokens.concrete }}>
-        <FontAwesomeIcon icon={yourTurn ? faBell : faHourglassHalf} color={yourTurn ? tokens.brass : tokens.muted} />
+      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: yourTurn ? tokens.accentSoft : tokens.concrete }}>
+        <FontAwesomeIcon icon={yourTurn ? faBell : faHourglassHalf} color={yourTurn ? tokens.accent : tokens.muted} />
         <Typography variant="subtitle2" component="h2" fontWeight={800}>
           {yourTurn ? "Your next step" : "Where this stands"}
         </Typography>

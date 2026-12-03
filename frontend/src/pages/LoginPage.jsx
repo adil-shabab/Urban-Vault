@@ -20,7 +20,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import VaultMark from "../components/VaultMark";
+import UVLogo from "../components/UVLogo";
 import { ROLE_META } from "../icons";
 import { tokens } from "../theme";
 import { initials } from "../utils/format";
@@ -52,16 +52,15 @@ function BrandPanel() {
         height: { md: "100vh" },
       }}
     >
-      {/* Oversized vault door, cropped off the corner - the one bold element. */}
-      <Box sx={{ position: "absolute", right: { xs: -120, md: -180 }, bottom: { xs: -140, md: -160 }, opacity: 0.14 }}>
-        <VaultMark size={520} spin />
+      {/* The UV mark, oversized and cropped off the corner - the one bold element. */}
+      <Box aria-hidden sx={{ position: "absolute", right: { xs: -90, md: -120 }, bottom: { xs: -80, md: -150 }, opacity: 0.07, color: "#fff" }}>
+        <UVLogo height={340} title="" />
       </Box>
 
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ position: "relative" }}>
-        <VaultMark size={40} spin />
-        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-          Urban Vault <Box component="span" sx={{ fontWeight: 500, opacity: 0.7 }}>Helpdesk</Box>
-        </Typography>
+      <Stack direction="row" spacing={1.75} alignItems="center" sx={{ position: "relative" }}>
+        <UVLogo height={30} />
+        <Box sx={{ width: "1px", height: 22, bgcolor: "rgba(255,255,255,.3)" }} />
+        <Typography sx={{ fontWeight: 600, fontSize: 16, opacity: 0.85 }}>Helpdesk</Typography>
       </Stack>
 
       <Box sx={{ position: "relative", maxWidth: 440, my: { xs: 3, md: 0 } }}>
@@ -80,8 +79,8 @@ function BrandPanel() {
                   width: 30,
                   height: 30,
                   borderRadius: "50%",
-                  border: `2px solid ${tokens.brass}`,
-                  color: tokens.brass,
+                  border: `2px solid ${tokens.accent}`,
+                  color: tokens.accent,
                   display: "grid",
                   placeItems: "center",
                   fontWeight: 800,
@@ -152,8 +151,8 @@ function DemoAccounts({ onPick, pending }) {
                   borderRadius: "10px",
                   display: "grid",
                   placeItems: "center",
-                  bgcolor: active ? "primary.main" : tokens.brassSoft,
-                  color: active ? tokens.brass : tokens.ink,
+                  bgcolor: active ? "primary.main" : tokens.accentSoft,
+                  color: active ? tokens.accent : tokens.ink,
                 }}
               >
                 <FontAwesomeIcon icon={meta.icon} />

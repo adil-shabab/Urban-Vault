@@ -48,7 +48,7 @@ export function TrendBars({ data, height: fixedHeight }) {
           return (
             <Tooltip key={d.date} title={`${weekdayFmt.format(day)}: ${d.count} ticket${d.count === 1 ? "" : "s"}`} placement="top">
               {/* full-height hit target, bigger than the mark */}
-              <Box sx={{ height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center", cursor: "default", "&:hover > div": { bgcolor: tokens.brass } }}>
+              <Box sx={{ height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center", cursor: "default", "&:hover > div": { bgcolor: tokens.accent } }}>
                 <Box
                   sx={{
                     width: "70%",
@@ -106,7 +106,7 @@ export function BarList({ items, icon, emptyText = "Nothing to show yet.", onSel
           component="li"
           key={item.id}
           onClick={onSelect ? () => onSelect(item) : undefined}
-          sx={{ cursor: onSelect ? "pointer" : "default", borderRadius: "8px", "&:hover .bar": onSelect ? { bgcolor: tokens.brass } : {} }}
+          sx={{ cursor: onSelect ? "pointer" : "default", borderRadius: "8px", "&:hover .bar": onSelect ? { bgcolor: tokens.accent } : {} }}
         >
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5} spacing={1}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>

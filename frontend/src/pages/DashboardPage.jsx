@@ -46,7 +46,7 @@ function StatTile({ icon, value, label, hint, accent, to }) {
           placeItems: "center",
           flexShrink: 0,
           fontSize: { xs: 16, sm: 18 },
-          bgcolor: accent ? tokens.brass : tokens.concrete,
+          bgcolor: accent ? tokens.accent : tokens.concrete,
           color: tokens.ink,
         }}
       >
@@ -69,8 +69,8 @@ function StatTile({ icon, value, label, hint, accent, to }) {
     p: 2,
     borderRadius: "14px",
     border: "1.5px solid",
-    borderColor: accent ? tokens.brass : "divider",
-    bgcolor: accent ? tokens.brassSoft : "#fff",
+    borderColor: accent ? tokens.accent : "divider",
+    bgcolor: accent ? tokens.accentSoft : "#fff",
     width: "100%",
     justifyContent: "flex-start",
   };
@@ -87,7 +87,7 @@ function AttentionList({ tickets, emptyText }) {
   if (!tickets.length) {
     return (
       <Stack alignItems="center" spacing={1} sx={{ py: 4, textAlign: "center" }}>
-        <Box sx={{ fontSize: 28, color: tokens.brass }}>
+        <Box sx={{ fontSize: 28, color: tokens.accent }}>
           <FontAwesomeIcon icon={faCircleCheck} />
         </Box>
         <Typography fontWeight={700}>You're all caught up</Typography>
@@ -137,13 +137,13 @@ function ActivityFeed({ items }) {
     <Stack component="ul" spacing={1.75} sx={{ listStyle: "none", m: 0, p: 0 }}>
       {items.map((a) => (
         <Stack component="li" key={a.id} direction="row" spacing={1.5} alignItems="flex-start">
-          <Box sx={{ width: 30, height: 30, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", fontSize: 12, bgcolor: a.actor ? tokens.ink : tokens.concrete, color: a.actor ? tokens.brass : tokens.muted }}>
+          <Box sx={{ width: 30, height: 30, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", fontSize: 12, bgcolor: a.actor ? tokens.ink : tokens.concrete, color: a.actor ? tokens.accent : tokens.muted }}>
             <FontAwesomeIcon icon={ACTIVITY_ICONS[a.action]} />
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="body2" sx={{ lineHeight: 1.45 }}>
               <strong>{a.actor ? a.actor.name : "System"}</strong> {ACTIVITY_VERBS[a.action]}{" "}
-              <Box component={RouterLink} to={`/tickets/${a.ticket.id}`} sx={{ color: "inherit", fontWeight: 700, textDecorationColor: tokens.brass, textUnderlineOffset: 3 }}>
+              <Box component={RouterLink} to={`/tickets/${a.ticket.id}`} sx={{ color: "inherit", fontWeight: 700, textDecorationColor: tokens.accent, textUnderlineOffset: 3 }}>
                 {a.ticket.title}
               </Box>
             </Typography>

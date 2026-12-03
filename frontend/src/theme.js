@@ -1,14 +1,15 @@
 import { alpha, createTheme } from "@mui/material/styles";
 
-// Design tokens - "the vault and the building".
+// Design tokens - taken from the Urban Vault brand (urbanvault.in): black + white, light grey
+// sections, one warm amber accent, Plus Jakarta Sans, pill-shaped buttons.
 export const tokens = {
-  ink: "#17223B", // vault ink: header, primary actions
-  inkSoft: "#2A3857",
-  brass: "#C9A227", // the single accent: vault door, "your turn"
-  brassSoft: "#F6EDCC",
-  concrete: "#F2F4F6", // page background
-  line: "#E1E5EB",
-  muted: "#525E72", // >= 4.5:1 on white, concrete and tinted tiles
+  ink: "#000000", // brand black: logo, primary buttons, headings
+  inkSoft: "#1F1F1F",
+  accent: "#A16108", // brand amber (the "myUV" link): "your turn", highlights. Text only on white (4.97:1)
+  accentSoft: "#FBF3E6",
+  concrete: "#F0F4F8", // brand section grey: page background
+  line: "#E4E7EC",
+  muted: "#5E5E5E", // >= 4.5:1 on white and on the grey background
   status: {
     PENDING_ASSIGNMENT: "#D9892B", // amber - waiting for a technician
     PENDING_ASSESSMENT: "#2F6FC9", // blue - technician on it
@@ -25,12 +26,12 @@ export const tokens = {
   },
 };
 
-const font = '"Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif';
+const font = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const theme = createTheme({
   palette: {
     primary: { main: tokens.ink, light: tokens.inkSoft, contrastText: "#fff" },
-    secondary: { main: tokens.brass, contrastText: tokens.ink },
+    secondary: { main: tokens.accent, contrastText: "#fff" },
     success: { main: tokens.statusText.RESOLVED },
     warning: { main: tokens.status.PENDING_ASSIGNMENT },
     info: { main: tokens.status.PENDING_ASSESSMENT },
@@ -39,13 +40,13 @@ export const theme = createTheme({
     text: { primary: tokens.ink, secondary: tokens.muted },
     divider: tokens.line,
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 14 },
   typography: {
     fontFamily: font,
     // Modular scale (~1.25) with deliberate weights.
-    h1: { fontSize: "2.75rem", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.08 },
-    h2: { fontSize: "2.2rem", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1.12 },
-    h3: { fontSize: "1.75rem", fontWeight: 750, letterSpacing: "-0.02em" },
+    h1: { fontSize: "2.75rem", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.08 },
+    h2: { fontSize: "2.2rem", fontWeight: 700, letterSpacing: "-0.025em", lineHeight: 1.12 },
+    h3: { fontSize: "1.75rem", fontWeight: 700, letterSpacing: "-0.02em" },
     h4: { fontSize: "1.4rem", fontWeight: 750, letterSpacing: "-0.015em" },
     h5: { fontSize: "1.15rem", fontWeight: 700 },
     h6: { fontSize: "1rem", fontWeight: 700 },
@@ -58,7 +59,7 @@ export const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: { fontFeatureSettings: '"tnum" 1', WebkitFontSmoothing: "antialiased" },
-        "*:focus-visible": { outline: `3px solid ${alpha(tokens.brass, 0.7)}`, outlineOffset: 2 },
+        "*:focus-visible": { outline: `3px solid ${alpha(tokens.accent, 0.55)}`, outlineOffset: 2 },
         "@media (prefers-reduced-motion: reduce)": {
           "*, *::before, *::after": { animationDuration: "0.01ms !important", transitionDuration: "0.01ms !important" },
         },
@@ -66,7 +67,7 @@ export const theme = createTheme({
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { borderRadius: 10, paddingInline: 18 }, sizeLarge: { paddingBlock: 11 } },
+      styleOverrides: { root: { borderRadius: 999, paddingInline: 20 }, sizeLarge: { paddingBlock: 11, paddingInline: 26 } },
     },
     MuiPaper: {
       defaultProps: { elevation: 0 },
@@ -74,7 +75,7 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { borderRadius: 10, backgroundColor: "#fff" },
+        root: { borderRadius: 12, backgroundColor: "#fff" },
         notchedOutline: { borderColor: tokens.line },
       },
     },

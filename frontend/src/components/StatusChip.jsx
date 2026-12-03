@@ -40,8 +40,8 @@ export default function StatusChip({ status, label }) {
 
 export function ActionRequiredChip() {
   return (
-    <Box component="span" sx={{ ...pill(tokens.ink), bgcolor: tokens.brassSoft, color: tokens.ink }}>
-      <FontAwesomeIcon icon={faBell} color={tokens.brass} />
+    <Box component="span" sx={{ ...pill(tokens.ink), bgcolor: tokens.accentSoft, color: tokens.ink }}>
+      <FontAwesomeIcon icon={faBell} color={tokens.accent} />
       Your turn
     </Box>
   );

@@ -76,7 +76,7 @@ function IssueTile({ issue, selected, disabled, onToggle }) {
           placeItems: "center",
           flexShrink: 0,
           bgcolor: selected ? "primary.main" : tokens.concrete,
-          color: selected ? tokens.brass : tokens.ink,
+          color: selected ? tokens.accent : tokens.ink,
         }}
       >
         <FontAwesomeIcon icon={selected ? faCheck : issueIcon(issue.name)} />
@@ -102,10 +102,10 @@ function LiftButton({ label, selected, onClick }) {
         fontWeight: 800,
         fontSize: 16,
         border: "2px solid",
-        borderColor: selected ? tokens.brass : "divider",
+        borderColor: selected ? tokens.accent : "divider",
         bgcolor: selected ? tokens.ink : "#fff",
-        color: selected ? tokens.brass : tokens.ink,
-        boxShadow: selected ? `0 0 0 4px ${alpha(tokens.brass, 0.25)}` : "inset 0 -2px 0 rgba(23,34,59,.08)",
+        color: selected ? tokens.accent : tokens.ink,
+        boxShadow: selected ? `0 0 0 4px ${alpha(tokens.accent, 0.25)}` : "inset 0 -2px 0 rgba(23,34,59,.08)",
         transition: "all .15s",
       }}
     >
@@ -258,7 +258,7 @@ export default function CreateTicketDialog({ meta, onClose, onCreated }) {
               <Stack spacing={2}>
                 {groups.map((g) => (
                   <Box key={g.key}>
-                    <Stack direction="row" spacing={1} alignItems="center" mb={0.75} sx={{ color: g.key === "quick" ? tokens.brass : "text.secondary" }}>
+                    <Stack direction="row" spacing={1} alignItems="center" mb={0.75} sx={{ color: g.key === "quick" ? tokens.accent : "text.secondary" }}>
                       <FontAwesomeIcon icon={g.icon} style={{ fontSize: 12 }} />
                       <Typography variant="caption" fontWeight={750} color="text.secondary">
                         {g.title}
@@ -307,7 +307,7 @@ export default function CreateTicketDialog({ meta, onClose, onCreated }) {
 
         <DialogActions sx={{ px: 3, py: 2, gap: 1, flexWrap: "wrap" }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1, minWidth: 220, color: "text.secondary" }} aria-live="polite">
-            <FontAwesomeIcon icon={faRoute} color={chosenDept ? tokens.brass : undefined} />
+            <FontAwesomeIcon icon={faRoute} color={chosenDept ? tokens.accent : undefined} />
             <Typography variant="body2">
               {chosenDept ? (
                 <>
