@@ -73,7 +73,7 @@ function RecentTickets() {
   if (!recent.length) return null;
   return (
     <Box sx={{ mt: 3.5, minHeight: 0, overflow: "auto" }}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ px: 1.5, mb: 1, color: alpha("#fff", 0.55), fontSize: 12.5, fontWeight: 700 }}>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ px: 1.5, mb: 1, color: "text.secondary", fontSize: 12.5, fontWeight: 700 }}>
         <FontAwesomeIcon icon={faClockRotateLeft} />
         <span>Recently viewed</span>
       </Stack>
@@ -94,9 +94,9 @@ function RecentTickets() {
                   py: 0.75,
                   borderRadius: "8px",
                   textAlign: "left",
-                  color: active ? "#fff" : alpha("#fff", 0.72),
-                  bgcolor: active ? alpha("#fff", 0.08) : "transparent",
-                  "&:hover": { bgcolor: alpha("#fff", 0.07), color: "#fff" },
+                  color: "text.primary",
+                  bgcolor: active ? tokens.concrete : "transparent",
+                  "&:hover": { bgcolor: tokens.concrete },
                 }}
               >
                 <Box sx={{ width: 16, textAlign: "center", flexShrink: 0, fontSize: 12, color: tokens.status[t.status] }}>
@@ -106,7 +106,7 @@ function RecentTickets() {
                   <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 650, lineHeight: 1.3 }}>
                     {t.title}
                   </Typography>
-                  <Typography noWrap sx={{ fontSize: 11.5, opacity: 0.8 }}>
+                  <Typography noWrap sx={{ fontSize: 11.5, color: "text.secondary" }}>
                     #{t.code}
                   </Typography>
                 </Box>
@@ -135,8 +135,9 @@ function Sidebar({ onShowShortcuts }) {
         position: "fixed",
         inset: "0 auto 0 0",
         width: SIDEBAR,
-        bgcolor: "primary.main",
-        color: "#fff",
+        bgcolor: "#fff",
+        color: "text.primary",
+        borderRight: `1px solid ${tokens.line}`,
         px: 2,
         py: 2.5,
         zIndex: 1200,
@@ -149,7 +150,7 @@ function Sidebar({ onShowShortcuts }) {
       {canCreate && (
         <Button
           variant="contained"
-          color="secondary"
+          color="primary"
           size="large"
           startIcon={<FontAwesomeIcon icon={faPlus} />}
           onClick={openCreate}
@@ -174,15 +175,15 @@ function Sidebar({ onShowShortcuts }) {
                   gap: 1.5,
                   px: 1.5,
                   py: 1.15,
-                  borderRadius: "10px",
-                  color: active ? "#fff" : alpha("#fff", 0.72),
-                  bgcolor: active ? alpha("#fff", 0.1) : "transparent",
+                  borderRadius: "999px",
+                  color: active ? "#fff" : "text.secondary",
+                  bgcolor: active ? tokens.ink : "transparent",
                   fontWeight: active ? 750 : 600,
                   fontSize: 15,
-                  "&:hover": { bgcolor: alpha("#fff", 0.07), color: "#fff" },
+                  "&:hover": { bgcolor: active ? tokens.ink : tokens.concrete, color: active ? "#fff" : "text.primary" },
                 }}
               >
-                <Box sx={{ width: 20, textAlign: "center", color: active ? tokens.accent : "inherit" }}>
+                <Box sx={{ width: 20, textAlign: "center", color: "inherit" }}>
                   <FontAwesomeIcon icon={item.icon} />
                 </Box>
                 <Box sx={{ flex: 1, textAlign: "left" }}>{item.label}</Box>
@@ -196,8 +197,8 @@ function Sidebar({ onShowShortcuts }) {
                       fontSize: 12,
                       fontWeight: 800,
                       textAlign: "center",
-                      bgcolor: item.highlight ? tokens.accent : alpha("#fff", 0.14),
-                      color: item.highlight ? tokens.ink : "#fff",
+                      bgcolor: item.highlight ? tokens.accent : active ? alpha("#fff", 0.2) : tokens.concrete,
+                      color: item.highlight || active ? "#fff" : "text.primary",
                     }}
                   >
                     {item.count}
@@ -215,18 +216,18 @@ function Sidebar({ onShowShortcuts }) {
 
       <ButtonBase
         onClick={onShowShortcuts}
-        sx={{ justifyContent: "flex-start", gap: 1.25, px: 1.5, py: 1, mb: 1.5, borderRadius: "8px", color: alpha("#fff", 0.6), fontSize: 13, fontWeight: 650, "&:hover": { color: "#fff", bgcolor: alpha("#fff", 0.06) } }}
+        sx={{ justifyContent: "flex-start", gap: 1.25, px: 1.5, py: 1, mb: 1.5, borderRadius: "8px", color: "text.secondary", fontSize: 13, fontWeight: 650, "&:hover": { color: "text.primary", bgcolor: tokens.concrete } }}
       >
         <FontAwesomeIcon icon={faKeyboard} />
         <span>Keyboard shortcuts</span>
-        <Box component="kbd" sx={{ ml: "auto", px: 0.75, borderRadius: "5px", border: `1px solid ${alpha("#fff", 0.25)}`, fontFamily: "inherit", fontSize: 12 }}>
+        <Box component="kbd" sx={{ ml: "auto", px: 0.75, borderRadius: "5px", border: `1px solid ${tokens.line}`, fontFamily: "inherit", fontSize: 12 }}>
           ?
         </Box>
       </ButtonBase>
 
-      <Paper sx={{ p: 1.5, bgcolor: alpha("#fff", 0.06), border: `1px solid ${alpha("#fff", 0.1)}`, color: "#fff" }}>
+      <Paper sx={{ p: 1.5, bgcolor: tokens.concrete }}>
         <Stack direction="row" spacing={1.25} alignItems="center">
-          <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.accent, color: tokens.ink, fontSize: 15 }}>
+          <Avatar sx={{ width: 36, height: 36, bgcolor: tokens.ink, color: "#fff", fontSize: 14 }}>
             <FontAwesomeIcon icon={role?.icon} />
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
@@ -244,7 +245,7 @@ function Sidebar({ onShowShortcuts }) {
           size="small"
           onClick={logout}
           startIcon={<FontAwesomeIcon icon={faArrowRightFromBracket} />}
-          sx={{ mt: 1.25, color: "#fff", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: alpha("#fff", 0.14) } }}
+          sx={{ mt: 1.25, color: "text.primary", bgcolor: "#fff", border: `1px solid ${tokens.line}`, "&:hover": { bgcolor: "#fff", borderColor: tokens.ink } }}
         >
           Switch user
         </Button>
@@ -258,7 +259,7 @@ function MobileTopBar() {
   const summary = useSummary();
   const staff = user.role === "DEPT_POC" || user.role === "WORKER";
   return (
-    <AppBar position="sticky" elevation={0} sx={{ display: { md: "none" } }}>
+    <AppBar position="sticky" elevation={0} color="inherit" sx={{ display: { md: "none" }, bgcolor: "rgba(255,255,255,.92)", backdropFilter: "blur(8px)", borderBottom: `1px solid ${tokens.line}` }}>
       <Toolbar sx={{ gap: 1, minHeight: 58 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Brand />
@@ -266,7 +267,7 @@ function MobileTopBar() {
         {staff && (
           <Tooltip title="Waiting on you">
             <IconButton component={RouterLink} to="/tickets?waiting_on_me=true" color="inherit" aria-label={`Waiting on you: ${summary.data?.waiting_on_me ?? 0}`}>
-              <Badge badgeContent={summary.data?.waiting_on_me} color="secondary" max={99}>
+              <Badge badgeContent={summary.data?.waiting_on_me} color="secondary" max={99} sx={{ "& .MuiBadge-badge": { fontWeight: 800 } }}>
                 <FontAwesomeIcon icon={faBell} />
               </Badge>
             </IconButton>
@@ -308,7 +309,7 @@ function MobileTabBar() {
     >
       {items.slice(0, 1).concat(canCreate ? [{ create: true }] : [], items.slice(1)).map((item) =>
         item.create ? (
-          <Fab key="create" color="secondary" aria-label="Raise a ticket" onClick={openCreate} sx={{ mt: -3.5, boxShadow: "0 6px 16px rgba(23,34,59,.25)" }}>
+          <Fab key="create" color="primary" aria-label="Raise a ticket" onClick={openCreate} sx={{ mt: -3.5, boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
             <FontAwesomeIcon icon={faPlus} size="lg" />
           </Fab>
         ) : (
@@ -357,8 +358,8 @@ function Shell() {
           px: 2,
           py: 1,
           borderRadius: "8px",
-          bgcolor: tokens.accent,
-          color: tokens.ink,
+          bgcolor: tokens.ink,
+          color: "#fff",
           fontWeight: 800,
           textDecoration: "none",
           transform: "translateY(-150%)",

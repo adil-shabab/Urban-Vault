@@ -265,7 +265,7 @@ export default function TicketListPage() {
             size="small"
             id={SEARCH_INPUT_ID}
             autoFocus={Boolean(location.state?.focusSearch)}
-            placeholder="Search issues, e.g. AC or Wi-Fi  (press / )"
+            placeholder="Search issues, e.g. AC or Wi-Fi"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             sx={{ flexGrow: 1 }}
@@ -276,11 +276,17 @@ export default function TicketListPage() {
                   <FontAwesomeIcon icon={faMagnifyingGlass} color={tokens.muted} />
                 </InputAdornment>
               ),
-              endAdornment: searchInput && (
+              endAdornment: searchInput ? (
                 <InputAdornment position="end">
                   <IconButton size="small" aria-label="Clear search" onClick={() => setSearchInput("")}>
                     <FontAwesomeIcon icon={faXmark} />
                   </IconButton>
+                </InputAdornment>
+              ) : (
+                <InputAdornment position="end" sx={{ display: { xs: "none", md: "flex" } }}>
+                  <Box component="kbd" title="Press / to search" sx={{ px: 0.9, py: 0.1, borderRadius: "6px", border: 1, borderColor: "divider", fontFamily: "inherit", fontSize: 12, fontWeight: 700, color: "text.secondary" }}>
+                    /
+                  </Box>
                 </InputAdornment>
               ),
             }}
