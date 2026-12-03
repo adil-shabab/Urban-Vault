@@ -14,6 +14,7 @@ api = [
     path("auth/logout/", account_views.logout),
     path("auth/me/", account_views.me),
     path("auth/demo-accounts/", account_views.demo_accounts),
+    path("dashboard/", ticket_views.dashboard),
     path("meta/", ticket_views.meta),
     path("meta/quick-issues/", ticket_views.quick_issues),
     path("", include(router.urls)),

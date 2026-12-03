@@ -10,6 +10,8 @@ export const useTickets = (params) =>
     placeholderData: keepPreviousData, // keep the old page visible while the next one loads
   });
 
+export const useDashboard = () => useQuery({ queryKey: ["tickets", "dashboard"], queryFn: () => api("/dashboard/") });
+
 export const useSummary = () => useQuery({ queryKey: ["tickets", "summary"], queryFn: () => api("/tickets/summary/") });
 
 export const useTicket = (id) => useQuery({ queryKey: ["ticket", String(id)], queryFn: () => api(`/tickets/${id}/`) });

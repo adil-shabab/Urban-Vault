@@ -227,7 +227,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(username, password);
-      navigate(location.state?.from || "/tickets", { replace: true });
+      navigate(location.state?.from || "/dashboard", { replace: true });
     } catch (err) {
       setError(err.code === "invalid_credentials" ? "That username and password don't match. Check them and try again." : err.message);
     } finally {

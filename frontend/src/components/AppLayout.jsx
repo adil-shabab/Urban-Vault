@@ -17,7 +17,7 @@ export default function AppLayout() {
         <Toolbar sx={{ gap: 2, minHeight: { xs: 60, sm: 66 } }}>
           <Stack
             component={RouterLink}
-            to="/tickets"
+            to="/dashboard"
             direction="row"
             spacing={1.25}
             alignItems="center"

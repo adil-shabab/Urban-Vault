@@ -195,6 +195,75 @@ def meta(request):
 
 
 @api_view(["GET"])
+def dashboard(request):
+    """Aggregates for the home dashboard, scoped to the tickets this user can see."""
+    from datetime import timedelta
+
+    from django.db.models import Avg, DurationField, ExpressionWrapper, F
+    from django.db.models.functions import TruncDate
+    from django.utils import timezone
+
+    user = request.user
+    visible = services.visible_tickets(user)
+    open_qs = visible.filter(status__in=OPEN_STATUSES)
+    now = timezone.now()
+    today = timezone.localdate()
+    start = today - timedelta(days=13)
+
+    per_day = dict(
+        visible.filter(created_at__date__gte=start)
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(n=Count("id"))
+        .values_list("day", "n")
+    )
+    week_ago = now - timedelta(days=7)
+    resolution = visible.filter(status=TicketStatus.RESOLVED).aggregate(
+        avg=Avg(ExpressionWrapper(F("resolved_at") - F("created_at"), output_field=DurationField()))
+    )["avg"]
+    recent = (
+        TicketActivity.objects.filter(ticket__in=visible)
+        .select_related("actor", "ticket")
+        .prefetch_related("ticket__issues")
+        .order_by("-created_at", "-id")[:8]
+    )
+
+    return Response(
+        {
+            "open": open_qs.count(),
+            "waiting_on_me": visible.filter(services.waiting_on_user_q(user)).count(),
+            "raised_this_week": visible.filter(created_at__gte=week_ago).count(),
+            "resolved_this_week": visible.filter(resolved_at__gte=week_ago).count(),
+            "avg_resolution_hours": round(resolution.total_seconds() / 3600, 1) if resolution else None,
+            "by_status": dict(open_qs.values_list("status").annotate(n=Count("id")).values_list("status", "n")),
+            "trend": [
+                {"date": (start + timedelta(days=i)).isoformat(), "count": per_day.get(start + timedelta(days=i), 0)}
+                for i in range(14)
+            ],
+            "open_by_department": list(
+                open_qs.values("department__id", "department__name")
+                .annotate(count=Count("id"))
+                .order_by("-count", "department__name")
+                .values("count", id=F("department__id"), name=F("department__name"))
+            ),
+            "top_issues": list(
+                IssueType.objects.filter(tickets__in=open_qs)
+                .annotate(count=Count("tickets", distinct=True))
+                .order_by("-count", "name")
+                .values("id", "name", "count")[:5]
+            ),
+            "recent_activity": [
+                {
+                    **ActivitySerializer(a).data,
+                    "ticket": {"id": a.ticket_id, "code": a.ticket.code, "title": ", ".join(i.name for i in a.ticket.issues.all())},
+                }
+                for a in recent
+            ],
+        }
+    )
+
+
+@api_view(["GET"])
 def quick_issues(request):
     office = services.creatable_offices(request.user).filter(pk=request.query_params.get("office")).first()
     if office is None:

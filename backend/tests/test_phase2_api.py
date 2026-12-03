@@ -204,3 +204,18 @@ def test_summary_and_waiting_on_me_match_action_required(users, api):
     assert all(t["action_required"] for t in mine["results"])
     assert summary["open"] + summary["closed"] == poc.get(URL).data["count"]
     assert api(users["client.chaitanya"]).get(URL + "summary/").data["waiting_on_me"] == 0
+
+
+def test_dashboard_is_scoped_and_consistent(users, api):
+    poc = users["poc.dhananjaya"]
+    data = api(poc).get("/api/dashboard/").data
+    summary = api(poc).get(URL + "summary/").data
+    assert data["open"] == summary["open"] and data["waiting_on_me"] == summary["waiting_on_me"]
+    assert len(data["trend"]) == 14
+    assert {d["name"] for d in data["open_by_department"]} <= {"Technical"}
+    assert sum(d["count"] for d in data["open_by_department"]) == data["open"]
+    assert all(a["ticket"]["id"] for a in data["recent_activity"])
+    # A client never sees other offices' tickets in the activity feed.
+    client = users["client.chaitanya"]
+    feed = api(client).get("/api/dashboard/").data["recent_activity"]
+    assert all(Ticket.objects.get(pk=a["ticket"]["id"]).office_id == client.client_office_id for a in feed)
