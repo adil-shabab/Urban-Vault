@@ -10,13 +10,16 @@ import {
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Alert, Avatar, Box, Button, Skeleton, Snackbar, Stack, Tooltip, Typography } from "@mui/material";
-import { useState } from "react";
-import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Avatar, Box, Button, Skeleton, Stack, Tooltip, Typography } from "@mui/material";
+import { useEffect } from "react";
+import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 import { useMeta, useTicket } from "../api/hooks";
 import ActivityTimeline from "../components/ActivityTimeline";
 import CommentBox from "../components/CommentBox";
 import SectionCard from "../components/layout/SectionCard";
+import { useToast } from "../components/ToastContext";
+import { useAuth } from "../auth/AuthContext";
+import { rememberTicket } from "../utils/recent";
 import IssueBadge from "../components/IssueBadge";
 import StatusChip, { ActionRequiredChip } from "../components/StatusChip";
 import StatusRail from "../components/StatusRail";
@@ -47,10 +50,15 @@ function Person({ label, person, highlight }) {
 export default function TicketDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { user } = useAuth();
+  const notify = useToast();
   const ticketQuery = useTicket(id);
   const meta = useMeta();
-  const [toast, setToast] = useState(location.state?.created ? "Ticket raised. We've sent it to the right team." : null);
+  const loaded = ticketQuery.data;
+
+  useEffect(() => {
+    if (loaded) rememberTicket(user.id, loaded);
+  }, [loaded, user.id]);
 
   if (ticketQuery.isPending) {
     return (
@@ -142,8 +150,11 @@ export default function TicketDetailPage() {
           <TicketActions
             ticket={t}
             departments={meta.data?.departments}
-            onNotify={setToast}
-            onForwarded={(message) => navigate("/tickets", { replace: true, state: { toast: message } })}
+            onNotify={notify}
+            onForwarded={(message) => {
+              notify(message);
+              navigate("/tickets", { replace: true });
+            }}
           />
           <SectionCard title="People" icon={faUsers}>
             <Stack spacing={1.5}>
@@ -197,17 +208,6 @@ export default function TicketDetailPage() {
         </Stack>
       </Box>
 
-      <Snackbar
-        open={Boolean(toast)}
-        autoHideDuration={4000}
-        onClose={() => setToast(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        sx={{ bottom: { xs: 84, md: 24 } }}
-      >
-        <Alert severity="success" variant="filled" onClose={() => setToast(null)} icon={<FontAwesomeIcon icon={faCircleCheck} />}>
-          {toast}
-        </Alert>
-      </Snackbar>
     </Stack>
   );
 }

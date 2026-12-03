@@ -1,4 +1,4 @@
-import { faArrowRightFromBracket, faBell, faGauge, faPlus, faTicket } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRightFromBracket, faBell, faClockRotateLeft, faGauge, faKeyboard, faPlus, faTicket } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   AppBar,
@@ -16,12 +16,16 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
+import { useCallback, useState } from "react";
 import { Link as RouterLink, Outlet, useLocation } from "react-router-dom";
 import { useSummary } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
-import { ROLE_META } from "../icons";
+import { issueIcon, ROLE_META } from "../icons";
+import { useRecentTickets } from "../utils/recent";
 import { tokens } from "../theme";
 import { CreateTicketProvider, useCreateTicketDialog } from "./CreateTicketContext";
+import { ShortcutsDialog, useKeyboardShortcuts } from "./KeyboardShortcuts";
+import { ToastProvider } from "./ToastContext";
 import VaultMark from "./VaultMark";
 
 const SIDEBAR = 248;
@@ -66,7 +70,60 @@ function Brand({ to = "/dashboard" }) {
   );
 }
 
-function Sidebar() {
+function RecentTickets() {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const recent = useRecentTickets(user.id);
+  if (!recent.length) return null;
+  return (
+    <Box sx={{ mt: 3.5, minHeight: 0, overflow: "auto" }}>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ px: 1.5, mb: 1, color: alpha("#fff", 0.55), fontSize: 12.5, fontWeight: 700 }}>
+        <FontAwesomeIcon icon={faClockRotateLeft} />
+        <span>Recently viewed</span>
+      </Stack>
+      <Stack component="ul" spacing={0.25} sx={{ listStyle: "none", m: 0, p: 0 }}>
+        {recent.map((t) => {
+          const active = pathname === `/tickets/${t.id}`;
+          return (
+            <li key={t.id}>
+              <ButtonBase
+                component={RouterLink}
+                to={`/tickets/${t.id}`}
+                aria-current={active ? "page" : undefined}
+                sx={{
+                  width: "100%",
+                  justifyContent: "flex-start",
+                  gap: 1.25,
+                  px: 1.5,
+                  py: 0.75,
+                  borderRadius: "8px",
+                  textAlign: "left",
+                  color: active ? "#fff" : alpha("#fff", 0.72),
+                  bgcolor: active ? alpha("#fff", 0.08) : "transparent",
+                  "&:hover": { bgcolor: alpha("#fff", 0.07), color: "#fff" },
+                }}
+              >
+                <Box sx={{ width: 16, textAlign: "center", flexShrink: 0, fontSize: 12, color: tokens.status[t.status] }}>
+                  <FontAwesomeIcon icon={issueIcon(t.issue)} />
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 650, lineHeight: 1.3 }}>
+                    {t.title}
+                  </Typography>
+                  <Typography noWrap sx={{ fontSize: 11.5, opacity: 0.6 }}>
+                    #{t.code}
+                  </Typography>
+                </Box>
+              </ButtonBase>
+            </li>
+          );
+        })}
+      </Stack>
+    </Box>
+  );
+}
+
+function Sidebar({ onShowShortcuts }) {
   const { user, logout } = useAuth();
   const { pathname, search } = useLocation();
   const { canCreate, openCreate } = useCreateTicketDialog();
@@ -156,7 +213,20 @@ function Sidebar() {
         })}
       </Stack>
 
+      <RecentTickets />
+
       <Box sx={{ flex: 1 }} />
+
+      <ButtonBase
+        onClick={onShowShortcuts}
+        sx={{ justifyContent: "flex-start", gap: 1.25, px: 1.5, py: 1, mb: 1.5, borderRadius: "8px", color: alpha("#fff", 0.6), fontSize: 13, fontWeight: 650, "&:hover": { color: "#fff", bgcolor: alpha("#fff", 0.06) } }}
+      >
+        <FontAwesomeIcon icon={faKeyboard} />
+        <span>Keyboard shortcuts</span>
+        <Box component="kbd" sx={{ ml: "auto", px: 0.75, borderRadius: "5px", border: `1px solid ${alpha("#fff", 0.25)}`, fontFamily: "inherit", fontSize: 12 }}>
+          ?
+        </Box>
+      </ButtonBase>
 
       <Paper sx={{ p: 1.5, bgcolor: alpha("#fff", 0.06), border: `1px solid ${alpha("#fff", 0.1)}`, color: "#fff" }}>
         <Stack direction="row" spacing={1.25} alignItems="center">
@@ -273,27 +343,40 @@ function MobileTabBar() {
   );
 }
 
+function Shell() {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const openHelp = useCallback(() => setHelpOpen(true), []);
+  const { canCreate } = useCreateTicketDialog();
+  useKeyboardShortcuts({ onHelp: openHelp });
+  return (
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+      <Sidebar onShowShortcuts={openHelp} />
+      <MobileTopBar />
+      <Box
+        component="main"
+        sx={{
+          ml: { md: `${SIDEBAR}px` },
+          px: { xs: 2, sm: 3, lg: 5 },
+          pt: { xs: 2.5, md: 4 },
+          pb: { xs: 12, md: 6 }, // room for the mobile tab bar
+        }}
+      >
+        <Box sx={{ maxWidth: 1180, mx: "auto" }}>
+          <Outlet />
+        </Box>
+      </Box>
+      <MobileTabBar />
+      <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} canCreate={canCreate} />
+    </Box>
+  );
+}
+
 export default function AppLayout() {
   return (
-    <CreateTicketProvider>
-      <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-        <Sidebar />
-        <MobileTopBar />
-        <Box
-          component="main"
-          sx={{
-            ml: { md: `${SIDEBAR}px` },
-            px: { xs: 2, sm: 3, lg: 5 },
-            pt: { xs: 2.5, md: 4 },
-            pb: { xs: 12, md: 6 }, // room for the mobile tab bar
-          }}
-        >
-          <Box sx={{ maxWidth: 1180, mx: "auto" }}>
-            <Outlet />
-          </Box>
-        </Box>
-        <MobileTabBar />
-      </Box>
-    </CreateTicketProvider>
+    <ToastProvider>
+      <CreateTicketProvider>
+        <Shell />
+      </CreateTicketProvider>
+    </ToastProvider>
   );
 }

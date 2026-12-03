@@ -24,7 +24,6 @@ import {
   Pagination,
   Paper,
   Skeleton,
-  Snackbar,
   Stack,
   TextField,
   Typography,
@@ -36,6 +35,7 @@ import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import PageHeader from "../components/layout/PageHeader";
+import { SEARCH_INPUT_ID } from "../components/KeyboardShortcuts";
 import { STATUS_TEXT } from "../components/StatusChip";
 import TicketCard from "../components/TicketCard";
 import { STATUS_ICONS } from "../icons";
@@ -147,7 +147,6 @@ export default function TicketListPage() {
   const summary = useSummary();
   const { openCreate } = useCreateTicketDialog();
   const location = useLocation();
-  const [toast, setToast] = useState(location.state?.toast || null);
 
   // The URL is the single source of truth for list state (shareable, survives refresh/back).
   const tab = params.get("tab") || "open";
@@ -264,7 +263,9 @@ export default function TicketListPage() {
         <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
           <TextField
             size="small"
-            placeholder="Search issues, e.g. AC or Wi-Fi"
+            id={SEARCH_INPUT_ID}
+            autoFocus={Boolean(location.state?.focusSearch)}
+            placeholder="Search issues, e.g. AC or Wi-Fi  (press / )"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             sx={{ flexGrow: 1 }}
@@ -356,11 +357,6 @@ export default function TicketListPage() {
         )
       )}
 
-      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} sx={{ bottom: { xs: 84, md: 24 } }}>
-        <Alert severity="success" variant="filled" onClose={() => setToast(null)}>
-          {toast}
-        </Alert>
-      </Snackbar>
 
     </Stack>
   );

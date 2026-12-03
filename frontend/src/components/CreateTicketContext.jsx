@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useNavigate } from "react-router-dom";
 import { useMeta } from "../api/hooks";
 import CreateTicketDialog from "./CreateTicketDialog";
+import { useToast } from "./ToastContext";
 
 const CreateTicketContext = createContext({ canCreate: false, openCreate: () => {} });
 
@@ -9,6 +10,7 @@ const CreateTicketContext = createContext({ canCreate: false, openCreate: () => 
 export function CreateTicketProvider({ children }) {
   const meta = useMeta();
   const navigate = useNavigate();
+  const notify = useToast();
   const [open, setOpen] = useState(false);
   const canCreate = Boolean(meta.data?.can_create);
   const openCreate = useCallback(() => canCreate && setOpen(true), [canCreate]);
@@ -20,7 +22,10 @@ export function CreateTicketProvider({ children }) {
         <CreateTicketDialog
           meta={meta.data}
           onClose={() => setOpen(false)}
-          onCreated={(ticket) => navigate(`/tickets/${ticket.id}`, { state: { created: true } })}
+          onCreated={(ticket) => {
+            notify(`Ticket #${ticket.code} raised. We've sent it to the ${ticket.department.name} team.`);
+            navigate(`/tickets/${ticket.id}`);
+          }}
         />
       )}
     </CreateTicketContext.Provider>
