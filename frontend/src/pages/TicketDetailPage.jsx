@@ -80,7 +80,7 @@ export default function TicketDetailPage() {
     return (
       <SectionCard>
         <Stack spacing={1.5} alignItems="flex-start">
-          <Typography variant="h5">{notFound ? "This ticket isn't available" : "Couldn't load this ticket"}</Typography>
+          <Typography variant="h5" component="h1">{notFound ? "This ticket isn't available" : "Couldn't load this ticket"}</Typography>
           <Typography color="text.secondary">
             {notFound
               ? "It may have been forwarded to another team, or you don't have access to it."

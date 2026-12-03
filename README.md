@@ -77,7 +77,9 @@ All seeded accounts use the password **`UrbanVault@123`**. The login screen also
 | Department POC | `poc.dhananjaya` (Technical), `poc.abdul` (IT), `poc.lakshmi` (Housekeeping) | |
 | Worker / Technician | `worker.prakash`, `worker.ravi` (Technical), `worker.sameer` (IT), `worker.manju` (Housekeeping) | |
 
-The seed creates 80 tickets across all statuses (fixed random seed, so it is reproducible).
+The seed creates 120 tickets across all statuses (fixed random seed, so it is reproducible). That is enough for
+every demo account, technicians included, to have more than one page (10 per page) and to see every filter,
+search and sort working; a test checks this.
 
 **Suggested walkthrough:** Chaitanya → *Create New Ticket* (AC not cooling, 2F) → switch to Dhananjaya → *Assign
 Worker* (Prakash) → switch to Prakash → *Submit Assessment* → status becomes *Pending Department POC Review*.
@@ -159,7 +161,11 @@ All endpoints are under `/api/`, use `Authorization: Token <token>` and return e
 | GET | `/meta/` · `/meta/quick-issues/?office=` | authenticated | Dropdown options (scoped) and the most frequent issues for an office |
 
 Status codes: `400` validation, `401` not logged in, `403` visible but not allowed, `404` not visible to you
-(no information leak), `409 invalid_transition` for actions not allowed in the current state.
+(no information leak), `409 invalid_transition` for actions not allowed in the current state, `429 throttled`
+after 20 login attempts a minute from one address (counted in Redis, so the limit holds across web processes).
+
+`GET /health/` (outside `/api/`, no auth) checks PostgreSQL and Redis: `200 {"status":"ok"}` or `503` naming the
+failed dependency. The Compose healthcheck uses it, and a load balancer would too.
 
 ## 7. Ticket state machine
 
@@ -220,16 +226,21 @@ grow with page size) and **structured logging** of key actions and notification 
 ## 11. Testing
 
 ```bash
-cd backend && ../.venv/bin/pytest         # 36 tests (or: docker compose exec backend pytest)
-cd frontend && npm test                   # 30 tests (or: docker compose exec frontend npm test)
+cd backend && ../.venv/bin/pytest         # 40 tests (or: docker compose exec backend pytest)
+cd frontend && npm test                   # 32 tests (or: docker compose exec frontend npm test)
 ```
+
+**CI:** `.github/workflows/ci.yml` runs on every push and pull request: backend tests against real PostgreSQL
+and Redis service containers, a missing-migration check (`makemigrations --check`), then the frontend tests and
+production build.
 
 | Area | Examples |
 |---|---|
 | Business rules / invalid transitions | full create→assign→assess→resolve flow; assessing twice → 409; resolving twice → 409 |
 | Authorization | only the current department POC can assign (403/404 for every other role); per-role list scoping; worker from another department rejected |
 | Celery | queued only after commit; retried then sent; marked FAILED after max retries; duplicate execution sends once; broker outage doesn't break the action |
-| Data / constraints | DB check constraints, reproducible seed, constant query count on the list |
+| Data / constraints | DB check constraints, reproducible seed, every demo account gets more than one page, constant query count on the list |
+| Hardening | login rate limit returns 429 in the standard error shape; health check 200, and 503 when Redis is down |
 | Frontend | CTA panel follows `allowed_actions`; create form validation; floors only for multi-floor offices; no double submit; API error handling; timeline tabs; dashboard per role; navigation per role; keyboard shortcuts (and not while typing); recently viewed |
 | Accessibility | axe-core in the test suite (structure, landmarks, headings, labels). In a real browser, axe-core was run on login, dashboard, ticket list, "waiting on you" and ticket page for all 4 roles at 1440px and 390px (34 checks): 0 violations, no horizontal overflow, no console errors. Status text colours meet WCAG AA 4.5:1; status is never shown by colour alone (icon + label). Skip link, visible focus ring, reduced-motion respected |
 
@@ -261,6 +272,17 @@ cd frontend && npm test                   # 30 tests (or: docker compose exec fr
 * `docker compose up` was not run on the development machine (Docker was not installed). Each piece was verified
   natively: migrations and seed via the entrypoint script, API, a real Celery worker with retries, and the UI flow in
   a browser.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Sign in with one-click demo accounts](docs/screenshots/1-login.png) | ![Department head dashboard](docs/screenshots/2-dashboard-department-head.png) |
+| Sign in, with one-click demo accounts | Dashboard (department head) |
+| ![Ticket list with views, search, filters and sort](docs/screenshots/3-ticket-list.png) | ![Ticket page with the next step](docs/screenshots/4-ticket-assign-or-forward.png) |
+| Ticket list: views, search, filters, sort | Ticket page: assign a technician or forward |
+| ![Raise a ticket](docs/screenshots/5-raise-ticket.png) | ![Technician on a phone](docs/screenshots/6-mobile-technician.png) |
+| Raise a ticket (client, two floors) | Technician on a phone |
 
 ## 14. Time spent and AI tools
 
