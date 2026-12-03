@@ -33,7 +33,7 @@ describe("DashboardPage", () => {
     renderWithProviders(<DashboardPage />, {
       user: { id: 3, name: "Dhananjaya Murthy", role: "DEPT_POC", role_label: "Technical Manager", department: "Technical" },
     });
-    const tile = await screen.findByRole("link", { name: /13\s*Waiting on you/ });
+    const tile = await screen.findByRole("link", { name: /Waiting on you\s*13/ });
     expect(tile).toHaveAttribute("href", "/tickets?waiting_on_me=true");
     expect(screen.getByText("1.3d")).toBeInTheDocument(); // 30 hours -> days
     expect(screen.getByRole("link", { name: /Open my queue/ })).toBeInTheDocument();

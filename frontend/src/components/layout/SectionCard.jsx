@@ -8,7 +8,7 @@ import { tokens } from "../../theme";
  */
 export default function SectionCard({ title, icon, action, children, sx, contentSx, ...rest }) {
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, display: "flex", flexDirection: "column", minWidth: 0, ...sx }} {...rest}>
+    <Paper sx={{ p: { xs: 2, md: 3 }, borderRadius: "20px", border: "none", boxShadow: "0 1px 2px rgba(16,24,40,.04)", display: "flex", flexDirection: "column", minWidth: 0, ...sx }} {...rest}>
       {(title || action) && (
         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 2, minHeight: 32 }}>
           {title && (

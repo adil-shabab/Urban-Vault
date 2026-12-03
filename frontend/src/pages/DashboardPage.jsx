@@ -35,47 +35,34 @@ const ACTIVITY_VERBS = {
 };
 
 function StatTile({ icon, value, label, hint, accent, to }) {
+  // Minimal tile: label on top, one big number, a quiet hint. The one tile that needs you is black.
   const content = (
-    <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.25, sm: 1.75 }} alignItems={{ xs: "flex-start", sm: "center" }} sx={{ width: "100%" }}>
-      <Box
-        sx={{
-          width: { xs: 38, sm: 46 },
-          height: { xs: 38, sm: 46 },
-          borderRadius: "12px",
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
-          fontSize: { xs: 16, sm: 18 },
-          bgcolor: accent ? tokens.accent : tokens.concrete,
-          color: tokens.ink,
-        }}
-      >
-        <FontAwesomeIcon icon={icon} />
-      </Box>
-      <Box sx={{ minWidth: 0, textAlign: "left" }}>
-        <Typography sx={{ fontSize: 28, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.02em" }}>{value}</Typography>
-        <Typography variant="body2" fontWeight={650}>
-          {label}
+    <Box sx={{ width: "100%", textAlign: "left" }}>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ color: accent ? "rgba(255,255,255,.8)" : "text.secondary", fontSize: 13.5, fontWeight: 650 }}>
+        <FontAwesomeIcon icon={icon} style={{ color: accent ? tokens.accentOnDark : undefined }} />
+        <span>{label}</span>
+      </Stack>
+      <Typography sx={{ fontSize: { xs: 30, md: 36 }, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.03em", mt: 1.25 }}>{value}</Typography>
+      {hint && (
+        <Typography variant="caption" sx={{ display: "block", mt: 0.25, color: accent ? "rgba(255,255,255,.75)" : "text.secondary" }}>
+          {hint}
         </Typography>
-        {hint && (
-          <Typography variant="caption" color="text.secondary">
-            {hint}
-          </Typography>
-        )}
-      </Box>
-    </Stack>
+      )}
+    </Box>
   );
   const sx = {
-    p: 2,
-    borderRadius: "14px",
-    border: "1.5px solid",
-    borderColor: accent ? tokens.accent : "divider",
-    bgcolor: accent ? tokens.accentSoft : "#fff",
+    p: { xs: 2, md: 2.5 },
+    borderRadius: "20px",
+    bgcolor: accent ? tokens.ink : "#fff",
+    color: accent ? "#fff" : "text.primary",
+    boxShadow: "0 1px 2px rgba(16,24,40,.04)",
     width: "100%",
     justifyContent: "flex-start",
+    alignItems: "flex-start",
+    transition: "box-shadow .15s, transform .15s",
   };
   return to ? (
-    <ButtonBase component={RouterLink} to={to} sx={{ ...sx, "&:hover": { borderColor: tokens.ink } }}>
+    <ButtonBase component={RouterLink} to={to} sx={{ ...sx, "&:hover": { boxShadow: "0 8px 24px rgba(16,24,40,.10)", transform: "translateY(-1px)" } }}>
       {content}
     </ButtonBase>
   ) : (

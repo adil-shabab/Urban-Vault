@@ -52,7 +52,7 @@ export function TrendBars({ data, height: fixedHeight }) {
                 <Box
                   sx={{
                     width: "70%",
-                    maxWidth: 22,
+                    maxWidth: 14,
                     height: `${(d.count / top) * 100}%`,
                     minHeight: d.count ? 4 : 0,
                     bgcolor: tokens.ink,
@@ -119,7 +119,7 @@ export function BarList({ items, icon, emptyText = "Nothing to show yet.", onSel
               {item.count}
             </Typography>
           </Stack>
-          <Box sx={{ height: 8, borderRadius: "4px", bgcolor: tokens.concrete }}>
+          <Box sx={{ height: 6, borderRadius: "3px", bgcolor: tokens.concrete }}>
             <Box className="bar" sx={{ height: "100%", width: `${(item.count / max) * 100}%`, minWidth: 8, borderRadius: "4px", bgcolor: tokens.ink, transition: "background-color .15s" }} />
           </Box>
         </Box>

@@ -79,8 +79,8 @@ function BrandPanel() {
                   width: 30,
                   height: 30,
                   borderRadius: "50%",
-                  border: `2px solid ${tokens.accent}`,
-                  color: tokens.accent,
+                  border: `2px solid ${tokens.accentOnDark}`,
+                  color: "#fff",
                   display: "grid",
                   placeItems: "center",
                   fontWeight: 800,
@@ -138,8 +138,9 @@ function DemoAccounts({ onPick, pending }) {
                 bgcolor: active ? alpha(tokens.ink, 0.04) : "#fff",
                 flexDirection: "column",
                 alignItems: "flex-start",
+                justifyContent: "flex-start", // icons line up even when a label wraps
                 textAlign: "left",
-                gap: 0.75,
+                gap: 1,
                 transition: "border-color .15s, background-color .15s",
                 "&:hover": { borderColor: "primary.light" },
               }}
@@ -152,7 +153,7 @@ function DemoAccounts({ onPick, pending }) {
                   display: "grid",
                   placeItems: "center",
                   bgcolor: active ? "primary.main" : tokens.accentSoft,
-                  color: active ? tokens.accent : tokens.ink,
+                  color: active ? tokens.accentOnDark : tokens.ink,
                 }}
               >
                 <FontAwesomeIcon icon={meta.icon} />

@@ -7,6 +7,7 @@ export const tokens = {
   inkSoft: "#1F1F1F",
   accent: "#A16108", // brand amber (the "myUV" link): "your turn", highlights. Text only on white (4.97:1)
   accentSoft: "#FBF3E6",
+  accentOnDark: "#E0A23C", // the amber, lifted for use on black (9.4:1)
   concrete: "#F0F4F8", // brand section grey: page background
   line: "#E4E7EC",
   muted: "#5E5E5E", // >= 4.5:1 on white and on the grey background
