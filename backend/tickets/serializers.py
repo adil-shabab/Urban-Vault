@@ -3,7 +3,7 @@ from rest_framework import serializers
 from accounts.models import User
 
 from . import services
-from .models import Assessment, ClientOffice, Department, Floor, IssueType, Ticket, TicketActivity
+from .models import Assessment, ClientOffice, Department, Floor, IssueType, Ticket, TicketActivity, TicketStatus
 
 
 class UserBriefSerializer(serializers.ModelSerializer):
@@ -62,7 +62,9 @@ class _TicketBase(serializers.ModelSerializer):
         return {"id": ticket.department_id, "name": ticket.department.name}
 
     def get_current_assignee(self, ticket):
-        person = ticket.assigned_worker or ticket.department.poc
+        # Whoever the next step belongs to: the technician only while assessing, otherwise the POC.
+        working = ticket.status == TicketStatus.PENDING_ASSESSMENT and ticket.assigned_worker
+        person = ticket.assigned_worker if working else ticket.department.poc
         return UserBriefSerializer(person).data
 
     def get_action_required(self, ticket):

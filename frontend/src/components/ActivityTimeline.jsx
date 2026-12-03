@@ -1,53 +1,95 @@
-import { Avatar, Box, Chip, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Box, Stack, Tab, Tabs, Tooltip, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useState } from "react";
-import { formatDateTime, initials } from "../utils/format";
+import { ACTIVITY_ICONS } from "../icons";
+import { tokens } from "../theme";
+import { formatDateTime, timeAgo } from "../utils/format";
 
 const VERBS = {
-  CREATED: "created the ticket",
-  AUTO_ASSIGNED: "auto-assigned the ticket",
-  WORKER_ASSIGNED: "assigned technician",
-  DEPARTMENT_CHANGED: "changed department",
-  STATUS_CHANGED: "changed status of the ticket",
-  RESOLVED: "marked the ticket as resolved",
+  CREATED: "raised the ticket",
+  AUTO_ASSIGNED: "routed it to the department head",
+  WORKER_ASSIGNED: "assigned a technician",
+  DEPARTMENT_CHANGED: "forwarded it to another team",
+  STATUS_CHANGED: "submitted an assessment",
+  RESOLVED: "marked it resolved",
   COMMENTED: "commented",
 };
 
-function ActivityItem({ item }) {
-  const name = item.actor ? item.actor.name : "System";
-  const role = item.actor?.role_label;
+function Change({ from, to }) {
+  if (!from && !to) return null;
   return (
-    <Stack direction="row" spacing={1.5} component="li" sx={{ listStyle: "none" }}>
-      <Avatar sx={{ width: 32, height: 32, fontSize: 13, bgcolor: item.actor ? "primary.main" : "grey.500" }}>
-        {item.actor ? initials(name) : "S"}
-      </Avatar>
-      <Box sx={{ minWidth: 0, flex: 1 }}>
+    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap mt={0.5}>
+      <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: "6px", bgcolor: tokens.concrete, fontSize: 13, textDecoration: "line-through", color: "text.secondary" }}>
+        {from || "None"}
+      </Box>
+      <Box component="span" aria-hidden sx={{ color: "text.secondary" }}>
+        to
+      </Box>
+      <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: "6px", bgcolor: alpha(tokens.ink, 0.07), fontSize: 13, fontWeight: 700 }}>
+        {to}
+      </Box>
+    </Stack>
+  );
+}
+
+function ActivityItem({ item, last }) {
+  const name = item.actor ? item.actor.name : "System";
+  const isComment = item.is_comment;
+  return (
+    <Stack direction="row" spacing={1.75} component="li" sx={{ listStyle: "none", position: "relative", pb: last ? 0 : 2.5 }}>
+      {!last && <Box aria-hidden sx={{ position: "absolute", left: 17, top: 38, bottom: 0, width: 2, bgcolor: tokens.line }} />}
+      <Box
+        aria-hidden
+        sx={{
+          width: 36,
+          height: 36,
+          borderRadius: "50%",
+          flexShrink: 0,
+          display: "grid",
+          placeItems: "center",
+          fontSize: 14,
+          bgcolor: isComment ? tokens.brassSoft : item.actor ? tokens.ink : tokens.concrete,
+          color: isComment ? tokens.ink : item.actor ? tokens.brass : tokens.muted,
+          border: item.actor ? "none" : `2px dashed ${tokens.line}`,
+        }}
+      >
+        <FontAwesomeIcon icon={ACTIVITY_ICONS[item.action]} />
+      </Box>
+      <Box sx={{ minWidth: 0, flex: 1, pt: 0.5 }}>
         <Typography variant="body2">
           <strong>{name}</strong>
-          {role && (
-            <Typography component="span" variant="caption" color="text.secondary">
+          {item.actor?.role_label && (
+            <Box component="span" sx={{ color: "text.secondary" }}>
               {" "}
-              ({role})
-            </Typography>
+              ({item.actor.role_label})
+            </Box>
           )}{" "}
-          {!item.is_comment && VERBS[item.action]}
-          {(item.from_value || item.to_value) && (
-            <>
-              {": "}
-              <Chip size="small" label={item.from_value || "—"} sx={{ height: 20 }} /> →{" "}
-              <Chip size="small" color="primary" variant="outlined" label={item.to_value || "—"} sx={{ height: 20 }} />
-            </>
-          )}
+          {!isComment && VERBS[item.action]}
+          <Tooltip title={formatDateTime(item.created_at)}>
+            <Box component="span" sx={{ color: "text.secondary", ml: 1, fontSize: 12.5, whiteSpace: "nowrap" }}>
+              {timeAgo(item.created_at)}
+            </Box>
+          </Tooltip>
         </Typography>
+        <Change from={item.from_value} to={item.to_value} />
         {item.comment && (
-          <Box sx={{ mt: 0.75, p: 1.25, bgcolor: item.is_comment ? "#eef3fb" : "grey.100", borderRadius: 1.5 }}>
+          <Box
+            sx={{
+              mt: 1,
+              px: 1.5,
+              py: 1.1,
+              bgcolor: isComment ? "#fff" : tokens.concrete,
+              border: isComment ? `1px solid ${tokens.line}` : "none",
+              borderRadius: "4px 14px 14px 14px",
+              maxWidth: 620,
+            }}
+          >
             <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
               {item.comment}
             </Typography>
           </Box>
         )}
-        <Typography variant="caption" color="text.secondary">
-          {formatDateTime(item.created_at)}
-        </Typography>
       </Box>
     </Stack>
   );
@@ -55,24 +97,25 @@ function ActivityItem({ item }) {
 
 export default function ActivityTimeline({ activities }) {
   const [tab, setTab] = useState("all");
+  const comments = activities.filter((a) => a.is_comment).length;
   const items = activities.filter((a) => tab === "all" || (tab === "comments" ? a.is_comment : !a.is_comment));
   return (
     <Box>
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2.5, borderBottom: 1, borderColor: "divider" }}>
         <Tab value="all" label="All" />
         <Tab value="actions" label="Actions" />
-        <Tab value="comments" label="Comments" />
+        <Tab value="comments" label={comments ? `Comments (${comments})` : "Comments"} />
       </Tabs>
       {items.length === 0 ? (
         <Typography color="text.secondary" variant="body2">
-          {tab === "comments" ? "No comments yet." : "No activity yet."}
+          {tab === "comments" ? "No comments yet. Use the box below to add one." : "No activity yet."}
         </Typography>
       ) : (
-        <Stack spacing={2.5} component="ol" sx={{ p: 0, m: 0 }} aria-label="Activity">
-          {items.map((item) => (
-            <ActivityItem key={item.id} item={item} />
+        <Box component="ol" sx={{ p: 0, m: 0 }} aria-label="Activity">
+          {items.map((item, i) => (
+            <ActivityItem key={item.id} item={item} last={i === items.length - 1} />
           ))}
-        </Stack>
+        </Box>
       )}
     </Box>
   );

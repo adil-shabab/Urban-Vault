@@ -1,31 +1,48 @@
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Alert, Avatar, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Typography } from "@mui/material";
+import { faArrowLeft, faBuilding, faCircleCheck, faLayerGroup, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Alert, Avatar, Box, Button, Paper, Skeleton, Snackbar, Stack, Tooltip, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMeta, useTicket } from "../api/hooks";
 import ActivityTimeline from "../components/ActivityTimeline";
 import CommentBox from "../components/CommentBox";
+import IssueBadge from "../components/IssueBadge";
 import StatusChip, { ActionRequiredChip } from "../components/StatusChip";
+import StatusRail from "../components/StatusRail";
 import TicketActions from "../components/TicketActions";
-import { formatDateTime, initials, issueSummary } from "../utils/format";
+import { departmentIcon, issueIcon } from "../icons";
+import { tokens } from "../theme";
+import { formatDateTime, initials, issueSummary, timeAgo } from "../utils/format";
 
-function Person({ label, person }) {
+function Person({ label, person, highlight }) {
   if (!person) return null;
   return (
-    <Box>
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Avatar sx={{ width: 26, height: 26, fontSize: 11 }}>{initials(person.name)}</Avatar>
-        <Typography variant="body2" fontWeight={600}>
-          {person.name}{" "}
-          <Typography component="span" variant="caption" color="text.secondary">
-            ({person.role_label})
-          </Typography>
+    <Stack direction="row" spacing={1.25} alignItems="center">
+      <Avatar sx={{ width: 34, height: 34, fontSize: 13, bgcolor: highlight ? tokens.brass : "primary.main", color: highlight ? tokens.ink : "#fff" }}>
+        {initials(person.name)}
+      </Avatar>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="caption" color="text.secondary" component="div" lineHeight={1.2}>
+          {label}
         </Typography>
-      </Stack>
-    </Box>
+        <Typography variant="body2" fontWeight={700} noWrap>
+          {person.name}
+        </Typography>
+      </Box>
+    </Stack>
+  );
+}
+
+function Card({ title, children, ...rest }) {
+  return (
+    <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 } }} {...rest}>
+      {title && (
+        <Typography variant="h6" component="h2" mb={1.5}>
+          {title}
+        </Typography>
+      )}
+      {children}
+    </Paper>
   );
 }
 
@@ -35,29 +52,42 @@ export default function TicketDetailPage() {
   const location = useLocation();
   const ticketQuery = useTicket(id);
   const meta = useMeta();
-  const [justCreated, setJustCreated] = useState(Boolean(location.state?.created));
+  const [toast, setToast] = useState(location.state?.created ? "Ticket raised. We've sent it to the right team." : null);
 
   if (ticketQuery.isPending) {
     return (
       <Stack spacing={2} aria-label="Loading ticket">
-        <Skeleton variant="rounded" height={140} />
-        <Skeleton variant="rounded" height={260} />
+        <Skeleton variant="rounded" height={190} />
+        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "1fr 340px" } }}>
+          <Skeleton variant="rounded" height={320} />
+          <Skeleton variant="rounded" height={220} />
+        </Box>
       </Stack>
     );
   }
   if (ticketQuery.isError) {
     const notFound = ticketQuery.error.status === 404;
     return (
-      <Alert
-        severity={notFound ? "info" : "error"}
-        action={
-          <Button component={RouterLink} to="/tickets" color="inherit" size="small">
-            Back to tickets
-          </Button>
-        }
-      >
-        {notFound ? "This ticket does not exist or you no longer have access to it." : ticketQuery.error.message}
-      </Alert>
+      <Card>
+        <Stack spacing={1.5} alignItems="flex-start">
+          <Typography variant="h5">{notFound ? "This ticket isn't available" : "Couldn't load this ticket"}</Typography>
+          <Typography color="text.secondary">
+            {notFound
+              ? "It may have been forwarded to another team, or you don't have access to it."
+              : ticketQuery.error.message}
+          </Typography>
+          <Stack direction="row" spacing={1}>
+            <Button component={RouterLink} to="/tickets" variant="contained" startIcon={<FontAwesomeIcon icon={faArrowLeft} />}>
+              Back to tickets
+            </Button>
+            {!notFound && (
+              <Button onClick={() => ticketQuery.refetch()} startIcon={<FontAwesomeIcon icon={faRotateRight} />}>
+                Try again
+              </Button>
+            )}
+          </Stack>
+        </Stack>
+      </Card>
     );
   }
 
@@ -66,85 +96,118 @@ export default function TicketDetailPage() {
 
   return (
     <Stack spacing={2}>
-      <Button component={RouterLink} to="/tickets" startIcon={<ArrowBackIcon />} sx={{ alignSelf: "flex-start" }}>
+      <Button component={RouterLink} to="/tickets" startIcon={<FontAwesomeIcon icon={faArrowLeft} />} sx={{ alignSelf: "flex-start", ml: -1 }} color="inherit">
         All tickets
       </Button>
 
-      {justCreated && (
-        <Alert severity="success" onClose={() => setJustCreated(false)}>
-          Ticket created successfully. If the issue is resolved, you can mark it as resolved.
-        </Alert>
-      )}
-
-      {/* Sticky header: summary + CTA panel */}
-      <Paper sx={{ p: { xs: 2, md: 2.5 }, position: { md: "sticky" }, top: { md: 72 }, zIndex: 3 }}>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between">
-          <Box sx={{ minWidth: 0 }}>
+      {/* Hero: what, where, and where it is in its journey */}
+      <Card component="header">
+        <Stack direction="row" spacing={2} alignItems="flex-start">
+          <IssueBadge name={t.issues[0]?.name} size={56} />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Chip size="small" label={`#${t.code}`} />
+              <Typography variant="body2" fontWeight={800} color="text.secondary">
+                #{t.code}
+              </Typography>
               <StatusChip status={t.status} label={t.status_label} />
               {t.action_required && <ActionRequiredChip />}
             </Stack>
-            <Typography variant="h6" mt={1}>
+            <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "1.4rem", sm: "1.75rem" }, mt: 0.5 }}>
               {issueSummary(t.issues)}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t.office.label}
-              {floors && ` (${floors})`} · {t.department.name} · Created {formatDateTime(t.created_at)}
-            </Typography>
+            <Stack direction="row" columnGap={2.5} rowGap={0.5} flexWrap="wrap" mt={0.75} sx={{ color: "text.secondary", fontSize: 14 }}>
+              <span>
+                <FontAwesomeIcon icon={faBuilding} /> {t.office.label}
+              </span>
+              {floors && (
+                <span>
+                  <FontAwesomeIcon icon={faLayerGroup} /> Floor {floors}
+                </span>
+              )}
+              <span>
+                <FontAwesomeIcon icon={departmentIcon(t.department.name)} /> {t.department.name} team
+              </span>
+              <Tooltip title={formatDateTime(t.created_at)}>
+                <span>Raised {timeAgo(t.created_at)}</span>
+              </Tooltip>
+            </Stack>
           </Box>
-          <Stack spacing={1} sx={{ minWidth: { md: 240 } }}>
-            <Person label="Current assignee" person={t.current_assignee} />
-            <Person label="Facility manager" person={t.facility_manager} />
-          </Stack>
         </Stack>
-        <Box mt={2}>
+        <Box sx={{ mt: 3 }}>
+          <StatusRail status={t.status} />
+        </Box>
+      </Card>
+
+      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "minmax(0, 1fr) 340px" }, alignItems: "start" }}>
+        {/* Sidebar first in the DOM on mobile so the next step is visible without scrolling */}
+        <Stack spacing={2} sx={{ order: { md: 2 }, position: { md: "sticky" }, top: { md: 86 } }}>
           <TicketActions
             ticket={t}
             departments={meta.data?.departments}
-            onForwarded={() => navigate("/tickets", { replace: true })}
+            onNotify={setToast}
+            onForwarded={(message) => navigate("/tickets", { replace: true, state: { toast: message } })}
           />
-        </Box>
-      </Paper>
-
-      <Paper sx={{ p: { xs: 2, md: 2.5 } }}>
-        <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-          Issue Description
-        </Typography>
-        <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }} color={t.description ? "text.primary" : "text.secondary"}>
-          {t.description || "No description provided."}
-        </Typography>
-        <Stack direction="row" spacing={1} mt={1.5} flexWrap="wrap" useFlexGap>
-          <Person label="Raised by" person={t.created_by} />
+          <Card title="People">
+            <Stack spacing={1.5}>
+              <Person label="Currently with" person={t.current_assignee} highlight />
+              <Person label="Raised by" person={t.created_by} />
+              <Person label="Department head" person={t.department_poc} />
+              {t.assigned_worker && <Person label="Technician" person={t.assigned_worker} />}
+              <Person label="Facility manager" person={t.facility_manager} />
+            </Stack>
+          </Card>
         </Stack>
-        {t.assessments.length > 0 && (
-          <>
-            <Divider sx={{ my: 2 }} />
-            <Typography variant="subtitle2" fontWeight={700} gutterBottom>
-              Technician assessment
+
+        <Stack spacing={2} sx={{ order: { md: 1 }, minWidth: 0 }}>
+          <Card title="What's wrong">
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={1.5}>
+              {t.issues.map((issue) => (
+                <Box key={issue.id} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, px: 1.25, py: 0.5, borderRadius: "8px", bgcolor: tokens.concrete, fontSize: 14, fontWeight: 650 }}>
+                  <FontAwesomeIcon icon={issueIcon(issue.name)} /> {issue.name}
+                </Box>
+              ))}
+            </Stack>
+            <Typography sx={{ whiteSpace: "pre-wrap", maxWidth: "70ch" }} color={t.description ? "text.primary" : "text.secondary"}>
+              {t.description || "No extra details were added."}
             </Typography>
-            {t.assessments.map((a) => (
-              <Box key={a.id} mb={1}>
-                <Typography variant="body2">
-                  <strong>{a.outcome_label}</strong> by {a.worker.name} · {formatDateTime(a.created_at)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {a.comment}
-                </Typography>
-              </Box>
-            ))}
-          </>
-        )}
-      </Paper>
+          </Card>
 
-      <Paper sx={{ p: { xs: 2, md: 2.5 } }}>
-        <Typography variant="subtitle1" fontWeight={700}>
-          Activity
-        </Typography>
-        <ActivityTimeline activities={t.activities} />
-      </Paper>
+          {t.assessments.length > 0 && (
+            <Card title="Technician's report">
+              <Stack spacing={1.5}>
+                {t.assessments.map((a) => (
+                  <Box key={a.id} sx={{ pl: 1.5, borderLeft: `3px solid ${tokens.status.PENDING_POC_REVIEW}` }}>
+                    <Typography variant="body2" fontWeight={750}>
+                      <FontAwesomeIcon icon={faCircleCheck} color={tokens.status.PENDING_POC_REVIEW} /> {a.outcome_label.replace(/^Mark /, "")}
+                    </Typography>
+                    <Typography sx={{ my: 0.5 }}>{a.comment}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {a.worker.name}, {timeAgo(a.created_at)}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+            </Card>
+          )}
 
-      <CommentBox ticketId={t.id} />
+          <Card title="Activity">
+            <ActivityTimeline activities={t.activities} />
+          </Card>
+
+          <CommentBox ticketId={t.id} />
+        </Stack>
+      </Box>
+
+      <Snackbar
+        open={Boolean(toast)}
+        autoHideDuration={4000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToast(null)} icon={<FontAwesomeIcon icon={faCircleCheck} />}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Stack>
   );
 }

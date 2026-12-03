@@ -16,7 +16,7 @@ describe("ActivityTimeline", () => {
     expect(screen.getByText("System")).toBeInTheDocument();
     expect(screen.getByText("Please hurry")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "Comments" }));
+    await user.click(screen.getByRole("tab", { name: "Comments (1)" }));
     expect(screen.queryByText("System")).not.toBeInTheDocument();
     expect(screen.getByText("Please hurry")).toBeInTheDocument();
 

@@ -24,13 +24,14 @@ import {
   Pagination,
   Paper,
   Skeleton,
+  Snackbar,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import CreateTicketDialog from "../components/CreateTicketDialog";
@@ -145,6 +146,8 @@ export default function TicketListPage() {
   const meta = useMeta();
   const summary = useSummary();
   const [createOpen, setCreateOpen] = useState(false);
+  const location = useLocation();
+  const [toast, setToast] = useState(location.state?.toast || null);
 
   // The URL is the single source of truth for list state (shareable, survives refresh/back).
   const tab = params.get("tab") || "open";
@@ -361,6 +364,12 @@ export default function TicketListPage() {
           </Box>
         )
       )}
+
+      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+        <Alert severity="success" variant="filled" onClose={() => setToast(null)}>
+          {toast}
+        </Alert>
+      </Snackbar>
 
       {createOpen && (
         <CreateTicketDialog

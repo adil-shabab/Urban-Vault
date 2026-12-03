@@ -61,6 +61,7 @@ def test_full_ticket_flow(users, api, harness_office):
     assert res.status_code == 200
     assert res.data["status"] == "PENDING_POC_REVIEW"
     assert res.data["activities"][-1]["to_value"] == "Technician Closed"
+    assert res.data["current_assignee"]["username"] == "poc.dhananjaya"  # back with the POC
 
     # 5. Client marks resolved -> Closed tab
     res = api(client).post(detail(ticket) + "resolve/")
