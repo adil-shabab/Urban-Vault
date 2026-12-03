@@ -221,7 +221,7 @@ grow with page size) and **structured logging** of key actions and notification 
 
 ```bash
 cd backend && ../.venv/bin/pytest         # 36 tests (or: docker compose exec backend pytest)
-cd frontend && npm test                   # 29 tests (or: docker compose exec frontend npm test)
+cd frontend && npm test                   # 30 tests (or: docker compose exec frontend npm test)
 ```
 
 | Area | Examples |
