@@ -57,4 +57,17 @@ describe("LoginPage", () => {
     expect(await screen.findByText("Enter your username and password.")).toBeInTheDocument();
     expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
   });
+
+  it("explains a rate-limited sign-in in plain words", async () => {
+    mockFetch({
+      "GET /auth/demo-accounts/": [],
+      "POST /auth/login/": () => jsonResponse(429, { error: { code: "throttled", message: "Request was throttled.", details: {} } }),
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<LoginPage />, { user: null });
+    await user.type(screen.getByLabelText(/Username/), "someone");
+    await user.type(screen.getByLabelText(/Password/), "nope");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText(/Too many sign-in attempts/)).toBeInTheDocument();
+  });
 });

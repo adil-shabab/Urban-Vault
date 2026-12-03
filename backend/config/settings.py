@@ -140,6 +140,16 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 
+# --- Cache (Redis) ---
+# Shared by all web processes, so the login rate limit holds across gunicorn workers and containers.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env("REDIS_CACHE_URL", env("REDIS_URL", "redis://localhost:6379/0")),
+        "KEY_PREFIX": "uv",
+    }
+}
+
 # --- Celery / Redis ---
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = None  # results are stored on the Notification row instead

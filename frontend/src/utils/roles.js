@@ -7,12 +7,3 @@ export const canBeWaitedOn = (role) => role === "DEPT_POC" || role === "WORKER";
 
 /** Open stages a role can actually have tickets in. */
 export const openStagesFor = (role) => (role === "WORKER" ? OPEN_STAGES.slice(1) : OPEN_STAGES);
-
-/** List filters that are useful for a role (others are hidden even if the data allows them). */
-export const filterKeysFor = (role) =>
-  ({
-    CLIENT: ["department"],
-    FACILITY_MANAGER: ["client", "department"],
-    DEPT_POC: ["client", "facility_manager"],
-    WORKER: ["client"],
-  })[role] || [];

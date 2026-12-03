@@ -1,9 +1,9 @@
 from django.contrib import admin
-from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from accounts import views as account_views
+from config.health import health
 from tickets import views as ticket_views
 
 router = DefaultRouter(trailing_slash=True)
@@ -23,5 +23,5 @@ api = [
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include(api)),
-    path("health/", lambda request: JsonResponse({"status": "ok"})),
+    path("health/", health),
 ]

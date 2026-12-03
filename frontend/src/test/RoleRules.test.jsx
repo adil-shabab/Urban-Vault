@@ -2,7 +2,7 @@ import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TicketListPage from "../pages/TicketListPage";
 import { forgetTicket, rememberTicket, useRecentTickets } from "../utils/recent";
-import { canBeWaitedOn, filterKeysFor, openStagesFor } from "../utils/roles";
+import { canBeWaitedOn, openStagesFor } from "../utils/roles";
 import { jsonResponse, mockFetch, renderWithProviders } from "./utils";
 
 afterEach(() => {
@@ -24,24 +24,22 @@ const meta = {
 const summary = { open: 6, closed: 4, waiting_on_me: 6, by_status: { PENDING_ASSIGNMENT: 0, PENDING_ASSESSMENT: 6, PENDING_POC_REVIEW: 0, RESOLVED: 4 } };
 
 describe("role rules", () => {
-  it("encode who can be waited on, which stages and which filters apply", () => {
+  it("encode who can be waited on and which stages apply", () => {
     expect(canBeWaitedOn("WORKER") && canBeWaitedOn("DEPT_POC")).toBe(true);
     expect(canBeWaitedOn("CLIENT") || canBeWaitedOn("FACILITY_MANAGER")).toBe(false);
     expect(openStagesFor("WORKER")).not.toContain("PENDING_ASSIGNMENT");
     expect(openStagesFor("DEPT_POC")).toContain("PENDING_ASSIGNMENT");
-    expect(filterKeysFor("WORKER")).toEqual(["client"]);
   });
 
-  it("a technician gets no 'Waiting for a technician' view and no facility-manager filter, even from an old link", async () => {
+  it("a technician gets no 'Waiting for a technician' view but every filter the brief asks for", async () => {
     const fetch = mockFetch({ "GET /meta/": meta, "GET /tickets/summary/": summary, "GET /tickets/": { count: 0, results: [] } });
     renderWithProviders(<TicketListPage />, { user: WORKER, route: "/tickets?facility_manager=5" });
     expect(await screen.findByRole("button", { name: /Waiting on you\s*6/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Technician on it\s*6/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Waiting for a technician/ })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Client")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Facility manager")).not.toBeInTheDocument();
+    for (const label of ["Client", "Department", "Facility manager"]) expect(screen.getByLabelText(label)).toBeInTheDocument();
     const listCalls = fetch.mock.calls.map(([url]) => new URL(url)).filter((u) => u.pathname === "/api/tickets/");
-    expect(listCalls.every((u) => !u.searchParams.get("facility_manager"))).toBe(true);
+    expect(listCalls.at(-1).searchParams.get("facility_manager")).toBe("5");
   });
 
   it("clients opening a 'waiting on you' link just see their tickets", async () => {

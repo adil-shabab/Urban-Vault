@@ -1,5 +1,5 @@
 """
-Reproducible demo data:  python manage.py seed_demo [--reset] [--tickets 80]
+Reproducible demo data:  python manage.py seed_demo [--reset] [--tickets 120]
 
 Creates the reference data (properties, clients, offices, floors, departments,
 issue types), one seeded account per role (plus extras so filters are useful)
@@ -83,7 +83,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete existing demo data first.")
-        parser.add_argument("--tickets", type=int, default=80)
+        parser.add_argument("--tickets", type=int, default=120)
 
     @transaction.atomic
     def handle(self, *args, **opts):

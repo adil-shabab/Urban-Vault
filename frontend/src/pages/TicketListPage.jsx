@@ -36,7 +36,7 @@ import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import PageHeader from "../components/layout/PageHeader";
-import { canBeWaitedOn, filterKeysFor, openStagesFor } from "../utils/roles";
+import { canBeWaitedOn, openStagesFor } from "../utils/roles";
 import { SEARCH_INPUT_ID } from "../components/KeyboardShortcuts";
 import { STATUS_TEXT } from "../components/StatusChip";
 import TicketCard from "../components/TicketCard";
@@ -161,8 +161,7 @@ export default function TicketListPage() {
   const page = Number(params.get("page") || 1);
   const ordering = params.get("ordering") || "-created_at";
   const search = params.get("search") || "";
-  // Only the filters this role can see are applied, so an old link can never filter by something invisible.
-  const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, filterKeysFor(user.role).includes(k) ? params.get(k) || "" : ""]));
+  const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || ""]));
 
   const update = (changes, { resetPage = true } = {}) => {
     const next = new URLSearchParams(params);
@@ -212,9 +211,7 @@ export default function TicketListPage() {
       icon: faBuildingUser,
       options: (m?.facility_managers || []).map((u) => ({ value: u.id, label: u.name })),
     },
-  ]
-    .filter((f) => filterKeysFor(user.role).includes(f.key)) // only filters that make sense for this role
-    .filter((f) => f.options.length > 1 || filters[f.key]); // a filter with one option is noise
+  ]; // all three for every role, as the brief asks (options are already scoped to what you can see)
 
   const filterCount = filterDefs.filter((f) => filters[f.key]).length;
   const activeChips = [

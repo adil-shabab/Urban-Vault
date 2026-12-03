@@ -57,3 +57,14 @@ def celery_eager():
     yield
     app.conf.CELERY_TASK_ALWAYS_EAGER = False
     app.conf.CELERY_TASK_EAGER_PROPAGATES = True
+
+
+@pytest.fixture(autouse=True)
+def local_cache(settings):
+    """Tests use an in-memory cache (no Redis needed); cleared so rate limits never leak between tests."""
+    from django.core.cache import cache
+
+    settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    cache.clear()
+    yield
+    cache.clear()

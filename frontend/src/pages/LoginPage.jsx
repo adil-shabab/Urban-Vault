@@ -326,7 +326,11 @@ export default function LoginPage() {
       await login(username, password);
       navigate(location.state?.from || "/dashboard", { replace: true });
     } catch (err) {
-      setError(err.code === "invalid_credentials" ? "That username and password don't match. Check them and try again." : err.message);
+      const messages = {
+        invalid_credentials: "That username and password don't match. Check them and try again.",
+        throttled: "Too many sign-in attempts. Wait a minute, then try again.",
+      };
+      setError(messages[err.code] || err.message);
     } finally {
       setPending(null);
     }

@@ -248,7 +248,7 @@ function Sidebar({ onShowShortcuts }) {
           startIcon={<FontAwesomeIcon icon={faArrowRightFromBracket} />}
           sx={{ mt: 1.25, color: "text.primary", bgcolor: "#fff", border: `1px solid ${tokens.line}`, "&:hover": { bgcolor: "#fff", borderColor: tokens.ink } }}
         >
-          Sign out
+          Switch account
         </Button>
       </Paper>
     </Box>
@@ -274,8 +274,8 @@ function MobileTopBar() {
             </IconButton>
           </Tooltip>
         )}
-        <Tooltip title="Sign out">
-          <IconButton color="inherit" onClick={logout} aria-label="Sign out">
+        <Tooltip title="Switch account">
+          <IconButton color="inherit" onClick={logout} aria-label="Switch account">
             <FontAwesomeIcon icon={faArrowRightFromBracket} />
           </IconButton>
         </Tooltip>
