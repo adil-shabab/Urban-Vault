@@ -30,3 +30,17 @@ def harness_office(users):
 def open_ticket(seeded, harness_office, technical):
     """A fresh Harness ticket in the Technical department, waiting for assignment."""
     return Ticket.objects.filter(office=harness_office, department=technical, status="PENDING_ASSIGNMENT").first()
+
+
+@pytest.fixture
+def api():
+    """api(user) -> an authenticated DRF APIClient for that user."""
+    from rest_framework.test import APIClient
+
+    def make(user=None):
+        client = APIClient()
+        if user is not None:
+            client.force_authenticate(user)
+        return client
+
+    return make
