@@ -30,7 +30,7 @@ export default function StageBar({ byStatus, onSelect }) {
           <ButtonBase
             key={s}
             onClick={() => onSelect?.(s)}
-            sx={{ justifyContent: "space-between", px: 1, py: 0.75, mx: -1, borderRadius: "8px", "&:hover": { bgcolor: tokens.concrete } }}
+            sx={{ justifyContent: "space-between", minHeight: 44, px: 1, py: 0.75, mx: -1, borderRadius: "8px", "&:hover": { bgcolor: tokens.concrete } }}
           >
             <Stack direction="row" spacing={1.25} alignItems="center">
               <Box sx={{ color: tokens.status[s], width: 18, textAlign: "center" }}>

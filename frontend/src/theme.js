@@ -8,12 +8,20 @@ export const tokens = {
   brassSoft: "#F6EDCC",
   concrete: "#F2F4F6", // page background
   line: "#E1E5EB",
-  muted: "#5F6B7F",
+  muted: "#525E72", // >= 4.5:1 on white, concrete and tinted tiles
   status: {
     PENDING_ASSIGNMENT: "#D9892B", // amber - waiting for a technician
     PENDING_ASSESSMENT: "#2F6FC9", // blue - technician on it
     PENDING_POC_REVIEW: "#7656B0", // violet - back with the POC
     RESOLVED: "#2E8B57", // green - closed
+  },
+  // Darker shade of each status for TEXT on white/tinted backgrounds (all >= 4.5:1, WCAG AA).
+  // The base colours above stay for icons, bars and borders.
+  statusText: {
+    PENDING_ASSIGNMENT: "#8F5410",
+    PENDING_ASSESSMENT: "#245BA8",
+    PENDING_POC_REVIEW: "#5E4296",
+    RESOLVED: "#1F7044",
   },
 };
 
@@ -23,7 +31,7 @@ export const theme = createTheme({
   palette: {
     primary: { main: tokens.ink, light: tokens.inkSoft, contrastText: "#fff" },
     secondary: { main: tokens.brass, contrastText: tokens.ink },
-    success: { main: tokens.status.RESOLVED },
+    success: { main: tokens.statusText.RESOLVED },
     warning: { main: tokens.status.PENDING_ASSIGNMENT },
     info: { main: tokens.status.PENDING_ASSESSMENT },
     error: { main: "#C2413B" },

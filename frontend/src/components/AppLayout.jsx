@@ -110,7 +110,7 @@ function RecentTickets() {
                   <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 650, lineHeight: 1.3 }}>
                     {t.title}
                   </Typography>
-                  <Typography noWrap sx={{ fontSize: 11.5, opacity: 0.6 }}>
+                  <Typography noWrap sx={{ fontSize: 11.5, opacity: 0.8 }}>
                     #{t.code}
                   </Typography>
                 </Box>
@@ -293,7 +293,7 @@ function MobileTabBar() {
   return (
     <Paper
       component="nav"
-      aria-label="Main"
+      aria-label="Bottom navigation"
       square
       sx={{
         display: { xs: "flex", md: "none" },
@@ -350,11 +350,35 @@ function Shell() {
   useKeyboardShortcuts({ onHelp: openHelp });
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+      <Box
+        component="a"
+        href="#main"
+        sx={{
+          position: "fixed",
+          top: 8,
+          left: 8,
+          zIndex: 2000,
+          px: 2,
+          py: 1,
+          borderRadius: "8px",
+          bgcolor: tokens.brass,
+          color: tokens.ink,
+          fontWeight: 800,
+          textDecoration: "none",
+          transform: "translateY(-150%)",
+          "&:focus": { transform: "none" },
+        }}
+      >
+        Skip to content
+      </Box>
       <Sidebar onShowShortcuts={openHelp} />
       <MobileTopBar />
       <Box
         component="main"
+        id="main"
+        tabIndex={-1}
         sx={{
+          outline: "none",
           ml: { md: `${SIDEBAR}px` },
           px: { xs: 2, sm: 3, lg: 5 },
           pt: { xs: 2.5, md: 4 },

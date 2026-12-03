@@ -125,7 +125,7 @@ function AssignWorkerForm({ ticket, onDone, onCancel }) {
   };
   return (
     <Stack spacing={1.5} component="form" onSubmit={submit}>
-      <Typography variant="subtitle2" fontWeight={750} id="pick-technician">
+      <Typography variant="subtitle2" component="h3" fontWeight={750} id="pick-technician">
         Who should take this?
       </Typography>
       <Stack spacing={1} role="radiogroup" aria-labelledby="pick-technician">
@@ -165,7 +165,7 @@ function ForwardForm({ ticket, departments, onDone, onCancel, onForwarded }) {
   };
   return (
     <Stack spacing={1.5} component="form" onSubmit={submit}>
-      <Typography variant="subtitle2" fontWeight={750} id="pick-team">
+      <Typography variant="subtitle2" component="h3" fontWeight={750} id="pick-team">
         Which team should handle it?
       </Typography>
       <Stack spacing={1} role="radiogroup" aria-labelledby="pick-team">
@@ -208,7 +208,7 @@ function AssessmentForm({ ticket, onDone, onCancel }) {
   };
   return (
     <Stack spacing={1.5} component="form" onSubmit={submit}>
-      <Typography variant="subtitle2" fontWeight={750} id="pick-outcome">
+      <Typography variant="subtitle2" component="h3" fontWeight={750} id="pick-outcome">
         How did it go?
       </Typography>
       <Stack spacing={1} role="radiogroup" aria-labelledby="pick-outcome">
@@ -311,7 +311,7 @@ export default function TicketActions({ ticket, departments = [], onForwarded = 
     >
       <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: yourTurn ? tokens.brassSoft : tokens.concrete }}>
         <FontAwesomeIcon icon={yourTurn ? faBell : faHourglassHalf} color={yourTurn ? tokens.brass : tokens.muted} />
-        <Typography variant="subtitle2" fontWeight={800}>
+        <Typography variant="subtitle2" component="h2" fontWeight={800}>
           {yourTurn ? "Your next step" : "Where this stands"}
         </Typography>
       </Stack>

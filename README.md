@@ -5,6 +5,12 @@ auto-routes it to the **Department POC** that owns the issue type, the POC **ass
 to another department** (with a note), and the **technician submits an assessment**. Every step is recorded on an
 activity timeline, and the client can mark the ticket resolved at any time.
 
+**What you see after signing in:** a role-aware **dashboard** (what's waiting on you, tickets raised over the last
+14 days, open tickets by stage and by team, recent activity), a ticket list with one-click views and filters, and a
+ticket page with a progress rail, the next step you can take, and the full timeline. Desktop uses a sidebar; phones
+get a bottom tab bar with a "Raise a ticket" button. Keyboard shortcuts: `N` new ticket, `/` search, `G` then `D`/`T`
+to jump, `?` for the list.
+
 **Stack:** Django 5.2 · Django REST Framework · PostgreSQL 16 · Redis 7 · Celery 5 · React 18 · Material UI 6 ·
 React Query · Vite · Docker Compose
 
@@ -144,6 +150,8 @@ All endpoints are under `/api/`, use `Authorization: Token <token>` and return e
 | POST | `/tickets/{id}/resolve/` | client of the office | |
 | POST | `/tickets/{id}/comments/` | anyone who can see it | `{text}` |
 | GET | `/tickets/{id}/assignable-workers/` | current dept POC | |
+| GET | `/tickets/summary/` | scoped | Open / closed / waiting-on-me counts and counts per status |
+| GET | `/dashboard/` | scoped | Dashboard aggregates: counts, 14-day trend, open by stage/team, top issues, average fix time, recent activity |
 | GET | `/meta/` · `/meta/quick-issues/?office=` | authenticated | Dropdown options (scoped) and the most frequent issues for an office |
 
 Status codes: `400` validation, `401` not logged in, `403` visible but not allowed, `404` not visible to you
@@ -208,8 +216,8 @@ grow with page size) and **structured logging** of key actions and notification 
 ## 11. Testing
 
 ```bash
-cd backend && ../.venv/bin/pytest         # 32 tests (or: docker compose exec backend pytest)
-cd frontend && npm test                   # 14 tests (or: docker compose exec frontend npm test)
+cd backend && ../.venv/bin/pytest         # 33 tests (or: docker compose exec backend pytest)
+cd frontend && npm test                   # 24 tests (or: docker compose exec frontend npm test)
 ```
 
 | Area | Examples |
@@ -218,7 +226,8 @@ cd frontend && npm test                   # 14 tests (or: docker compose exec fr
 | Authorization | only the current department POC can assign (403/404 for every other role); per-role list scoping; worker from another department rejected |
 | Celery | queued only after commit; retried then sent; marked FAILED after max retries; duplicate execution sends once; broker outage doesn't break the action |
 | Data / constraints | DB check constraints, reproducible seed, constant query count on the list |
-| Frontend | CTA panel follows `allowed_actions`; create form validation; floors only for multi-floor offices; no double submit; API error handling; timeline tabs |
+| Frontend | CTA panel follows `allowed_actions`; create form validation; floors only for multi-floor offices; no double submit; API error handling; timeline tabs; dashboard per role; navigation per role; keyboard shortcuts (and not while typing); recently viewed |
+| Accessibility | axe-core in the test suite (structure, landmarks, headings, labels). In a real browser, axe-core was run on dashboard, list and ticket page for all 4 roles at 1440px and 390px (24 checks): 0 violations, no horizontal overflow. Status text colours meet WCAG AA 4.5:1; status is never shown by colour alone (icon + label). Skip link, visible focus ring, reduced-motion respected |
 
 ## 12. Deploying on AWS (plan)
 

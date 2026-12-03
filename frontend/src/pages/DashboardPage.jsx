@@ -223,7 +223,7 @@ export default function DashboardPage() {
         <SectionCard
           title={staff ? "Needs your attention" : "Waiting the longest"}
           action={
-            <Button component={RouterLink} to={staff ? "/tickets?waiting_on_me=true" : "/tickets?ordering=created_at"} size="small" endIcon={<FontAwesomeIcon icon={faArrowRight} />}>
+            <Button component={RouterLink} to={staff ? "/tickets?waiting_on_me=true" : "/tickets?ordering=created_at"} endIcon={<FontAwesomeIcon icon={faArrowRight} />} sx={{ minHeight: 40 }}>
               See all
             </Button>
           }

@@ -13,7 +13,7 @@ export const STATUS_TEXT = {
   RESOLVED: "Resolved",
 };
 
-const pill = (color) => ({
+const pill = (color, textColor) => ({
   display: "inline-flex",
   alignItems: "center",
   gap: 0.75,
@@ -24,14 +24,14 @@ const pill = (color) => ({
   fontWeight: 700,
   lineHeight: 1.4,
   whiteSpace: "nowrap",
-  color,
+  color: textColor || color,
   bgcolor: alpha(color, 0.1),
 });
 
 export default function StatusChip({ status, label }) {
   const color = tokens.status[status] || tokens.muted;
   return (
-    <Box component="span" sx={pill(color)} title={label}>
+    <Box component="span" sx={pill(color, tokens.statusText[status])} title={label}>
       <FontAwesomeIcon icon={STATUS_ICONS[status]} />
       {STATUS_TEXT[status] || label}
     </Box>

@@ -39,7 +39,7 @@ export default function TicketCard({ ticket }) {
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 750, lineHeight: 1.3 }}>
+              <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 750, lineHeight: 1.3 }}>
                 {issueSummary(ticket.issues)}
               </Typography>
               {ticket.action_required && <ActionRequiredChip />}

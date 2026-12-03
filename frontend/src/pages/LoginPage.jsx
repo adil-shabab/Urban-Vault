@@ -119,7 +119,7 @@ function DemoAccounts({ onPick, pending }) {
   const people = demo.data.filter((u) => u.role === role);
   return (
     <Box>
-      <Typography variant="subtitle1" gutterBottom>
+      <Typography variant="subtitle1" component="h3" gutterBottom>
         Explore with a demo account
       </Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, 1fr)" }, gap: 1.25 }}>
@@ -236,7 +236,7 @@ export default function LoginPage() {
   };
 
   return (
-    <Box sx={{ minHeight: "100vh", display: "grid", gridTemplateColumns: { md: "minmax(380px, 44%) 1fr" } }}>
+    <Box component="main" sx={{ minHeight: "100vh", display: "grid", gridTemplateColumns: { md: "minmax(380px, 44%) 1fr" } }}>
       <BrandPanel />
 
       <Box sx={{ display: "grid", placeItems: "center", px: { xs: 2.5, sm: 4 }, py: { xs: 4, md: 6 } }}>
