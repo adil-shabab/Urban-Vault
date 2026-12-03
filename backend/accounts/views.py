@@ -44,6 +44,18 @@ def login(request):
             {"error": {"code": "invalid_credentials", "message": "Invalid username or password.", "details": {}}},
             status=status.HTTP_400_BAD_REQUEST,
         )
+    if user.role not in User.Role.values:
+        # e.g. an admin made with `createsuperuser`: it can use /admin/, but has no place in the helpdesk app.
+        return Response(
+            {
+                "error": {
+                    "code": "no_helpdesk_role",
+                    "message": "This account has no helpdesk role. Use the admin site, or ask for a helpdesk account.",
+                    "details": {},
+                }
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
     token, _ = Token.objects.get_or_create(user=user)
     return Response({"token": token.key, "user": user_payload(user)})
 

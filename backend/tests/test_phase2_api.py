@@ -41,7 +41,7 @@ def test_full_ticket_flow(users, api, harness_office):
     ticket = Ticket.objects.get(pk=res.data["id"])
     assert res.data["status"] == "PENDING_ASSIGNMENT"
     assert res.data["department"]["name"] == "Technical"
-    assert res.data["current_assignee"]["username"] == "poc.dhananjaya"
+    assert res.data["current_assignee"]["id"] == users["poc.dhananjaya"].pk
     assert [a["action"] for a in res.data["activities"]] == ["CREATED", "AUTO_ASSIGNED"]
     assert res.data["allowed_actions"] == ["resolve", "comment"]
 
@@ -54,14 +54,14 @@ def test_full_ticket_flow(users, api, harness_office):
     res = api(poc).post(detail(ticket) + "assign-worker/", {"worker": worker.pk})
     assert res.status_code == 200
     assert res.data["status"] == "PENDING_ASSESSMENT"
-    assert res.data["current_assignee"]["username"] == "worker.prakash"
+    assert res.data["current_assignee"]["id"] == users["worker.prakash"].pk
 
     # 4. Worker submits assessment -> Pending Dept POC Review
     res = api(worker).post(detail(ticket) + "assessment/", {"outcome": "FULLY_RESOLVED", "comment": "Gas refilled"})
     assert res.status_code == 200
     assert res.data["status"] == "PENDING_POC_REVIEW"
     assert res.data["activities"][-1]["to_value"] == "Technician Closed"
-    assert res.data["current_assignee"]["username"] == "poc.dhananjaya"  # back with the POC
+    assert res.data["current_assignee"]["id"] == users["poc.dhananjaya"].pk  # back with the POC
 
     # 5. Client marks resolved -> Closed tab
     res = api(client).post(detail(ticket) + "resolve/")

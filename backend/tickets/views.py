@@ -159,7 +159,7 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cre
         ticket = self.get_object()
         if "assign_worker" not in services.allowed_actions(ticket, request.user):
             return Response([])
-        workers = User.objects.filter(role=User.Role.WORKER, department=ticket.department).order_by("first_name")
+        workers = User.objects.filter(role=User.Role.WORKER, department=ticket.department, is_active=True).order_by("first_name")
         return Response(UserBriefSerializer(workers, many=True).data)
 
 

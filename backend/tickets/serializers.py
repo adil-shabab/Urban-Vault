@@ -12,7 +12,8 @@ class UserBriefSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "name", "role", "role_label"]
+        # No username: other people's login names are not the business of every role.
+        fields = ["id", "name", "role", "role_label"]
 
 
 class FloorSerializer(serializers.ModelSerializer):

@@ -190,7 +190,7 @@ def create_ticket(user, *, office, issues, floors, description):
 def assign_worker(ticket_id, user, worker):
     ticket = _lock(ticket_id, user)
     _check("assign_worker", ticket, user)
-    if worker.role != User.Role.WORKER or worker.department_id != ticket.department_id:
+    if worker.role != User.Role.WORKER or worker.department_id != ticket.department_id or not worker.is_active:
         raise ValidationError({"worker": ["Choose a technician from this ticket's department."]})
     if ticket.assigned_worker_id == worker.pk and ticket.status == TicketStatus.PENDING_ASSESSMENT:
         raise InvalidTransition("This technician is already assigned.")
