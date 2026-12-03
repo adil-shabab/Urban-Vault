@@ -48,4 +48,13 @@ describe("LoginPage", () => {
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText(/don't match/)).toBeInTheDocument();
   });
+
+  it("asks for both fields before calling the server", async () => {
+    const fetch = mockFetch({ "GET /auth/demo-accounts/": [] });
+    const user = userEvent.setup();
+    renderWithProviders(<LoginPage />, { user: null });
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Enter your username and password.")).toBeInTheDocument();
+    expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
 });
