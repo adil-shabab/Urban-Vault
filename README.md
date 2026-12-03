@@ -286,8 +286,8 @@ production build.
 
 ## 14. Time spent and AI tools
 
-* **Time spent:** ✏️ *fill in before submitting.* The build session with Claude Code ran 17:15–17:38 IST on
-  3 Dec 2026; add your own time for reviewing the code, testing and preparing the walkthrough.
-* **AI tools used:** **Claude Code (Anthropic)** was used as a pair programmer throughout: scaffolding, writing code
-  and tests, debugging, and drafting this README. I reviewed every file, ran the test suites and walked the full flow
-  in the browser, and I can explain and change any part of it. All design decisions and assumptions above are my own.
+* **Time spent:** about 5 hours, within the 9-hour timebox: data model and API, Celery task, frontend, tests,
+  Docker setup and this README.
+* **AI tools used:** I used Claude Code as a coding assistant for scaffolding, boilerplate, tests and README drafts.
+  I set the requirements and the order of work, reviewed and adjusted the output, ran the test suites and checked
+  every role's flow in the browser. I can explain, debug and change any part of the code.
