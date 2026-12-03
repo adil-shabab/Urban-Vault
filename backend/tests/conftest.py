@@ -44,3 +44,16 @@ def api():
         return client
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def celery_eager():
+    """Run Celery tasks inline during tests (no Redis needed)."""
+    from config.celery import app
+
+    # The app uses namespace="CELERY", so the prefixed key is the one Celery reads.
+    app.conf.CELERY_TASK_ALWAYS_EAGER = True
+    app.conf.CELERY_TASK_EAGER_PROPAGATES = True
+    yield
+    app.conf.CELERY_TASK_ALWAYS_EAGER = False
+    app.conf.CELERY_TASK_EAGER_PROPAGATES = True

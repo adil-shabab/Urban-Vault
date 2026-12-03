@@ -164,7 +164,7 @@ LOGGING = {
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
     },
     "loggers": {
-        "tickets": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
+        "tickets": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO"), "propagate": False},
         "celery": {"handlers": ["console"], "level": "INFO"},
     },
 }
