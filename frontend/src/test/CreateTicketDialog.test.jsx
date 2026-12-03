@@ -25,11 +25,12 @@ describe("CreateTicketDialog", () => {
   it("asks for floors only when the office has more than one", () => {
     mockFetch({});
     const { unmount } = renderWithProviders(<CreateTicketDialog meta={meta(TWO_FLOORS)} onClose={() => {}} />);
-    expect(screen.getByLabelText(/Floor\(s\)/)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Which floor?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Floor 3F" })).toHaveAttribute("aria-pressed", "false");
     unmount();
 
     renderWithProviders(<CreateTicketDialog meta={meta([{ id: 1, label: "4F" }])} onClose={() => {}} />);
-    expect(screen.queryByLabelText(/Floor\(s\)/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Which floor?" })).not.toBeInTheDocument();
   });
 
   it("validates before sending: issues and floors required, description required for a facility manager", async () => {
@@ -37,7 +38,7 @@ describe("CreateTicketDialog", () => {
     const user = userEvent.setup();
     renderWithProviders(<CreateTicketDialog meta={meta(TWO_FLOORS)} onClose={() => {}} />, { user: USERS.fm });
 
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.click(screen.getByRole("button", { name: "Raise ticket" }));
     expect(screen.getByText("Select at least one issue.")).toBeInTheDocument();
     expect(screen.getByText("Select the floor(s) where the issue is.")).toBeInTheDocument();
     expect(screen.getByText("Description is required.")).toBeInTheDocument();
@@ -55,10 +56,14 @@ describe("CreateTicketDialog", () => {
     const onCreated = vi.fn();
     renderWithProviders(<CreateTicketDialog meta={meta([{ id: 1, label: "4F" }])} onClose={() => {}} onCreated={onCreated} />);
 
-    await user.click(await screen.findByRole("button", { name: "AC not cooling" }));
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await screen.findByText("Often reported here");
+    await user.click(screen.getByRole("button", { name: "AC not cooling" }));
+    // Picking a Technical issue routes to that team and locks out other teams' issues.
+    expect(screen.getByText(/Goes to the/)).toHaveTextContent("Goes to the Technical team, handled by Dhananjaya");
+    expect(screen.getByRole("button", { name: "Wi-Fi slow" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Raise ticket" }));
 
-    const pending = await screen.findByRole("button", { name: "Submitting…" });
+    const pending = await screen.findByRole("button", { name: "Raising ticket…" });
     expect(pending).toBeDisabled();
     await user.click(pending);
     const posts = fetch.mock.calls.filter(([, init]) => init?.method === "POST");

@@ -17,7 +17,7 @@ decides anything on its own.
 import logging
 
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
@@ -60,6 +60,15 @@ def visible_tickets(user, queryset=None):
     if user.role == User.Role.WORKER:
         return qs.filter(assigned_worker=user)
     return qs.none()
+
+
+def waiting_on_user_q(user):
+    """Tickets whose next step belongs to this user (the 'Action Required' set), as a Q filter."""
+    if user.role == User.Role.DEPT_POC:
+        return Q(department__poc=user, status__in=[TicketStatus.PENDING_ASSIGNMENT, TicketStatus.PENDING_POC_REVIEW])
+    if user.role == User.Role.WORKER:
+        return Q(assigned_worker=user, status=TicketStatus.PENDING_ASSESSMENT)
+    return Q(pk__in=[])
 
 
 def creatable_offices(user):

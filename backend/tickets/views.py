@@ -1,5 +1,5 @@
 import django_filters
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied
@@ -30,10 +30,15 @@ class TicketFilter(django_filters.FilterSet):
     department = django_filters.NumberFilter(field_name="department_id")
     facility_manager = django_filters.NumberFilter(field_name="office__building__facility_manager_id")
     status = django_filters.MultipleChoiceFilter(choices=TicketStatus.choices)
+    waiting_on_me = django_filters.BooleanFilter(method="filter_waiting_on_me")
 
     class Meta:
         model = Ticket
-        fields = ["tab", "client", "department", "facility_manager", "status"]
+        fields = ["tab", "client", "department", "facility_manager", "status", "waiting_on_me"]
+
+    def filter_waiting_on_me(self, queryset, name, value):
+        q = services.waiting_on_user_q(self.request.user)
+        return queryset.filter(q) if value else queryset.exclude(q)
 
     def filter_tab(self, queryset, name, value):
         if value == "open":
@@ -134,6 +139,21 @@ class TicketViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cre
         activity = services.add_comment(pk, request.user, data["text"])
         return Response(ActivitySerializer(activity).data, status=status.HTTP_201_CREATED)
 
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """Counters for the list header, scoped to what this user can see."""
+        visible = services.visible_tickets(request.user)
+        by_status = dict(visible.values_list("status").annotate(n=Count("id")).values_list("status", "n"))
+        counts = {value: by_status.get(value, 0) for value in TicketStatus.values}
+        return Response(
+            {
+                "open": sum(counts[s] for s in OPEN_STATUSES),
+                "closed": counts[TicketStatus.RESOLVED],
+                "waiting_on_me": visible.filter(services.waiting_on_user_q(request.user)).count(),
+                "by_status": counts,
+            }
+        )
+
     @action(detail=True, methods=["get"], url_path="assignable-workers")
     def assignable_workers(self, request, pk=None):
         ticket = self.get_object()
@@ -158,6 +178,10 @@ def meta(request):
                 {"id": d.id, "name": d.name, "poc": UserBriefSerializer(d.poc).data}
                 for d in Department.objects.select_related("poc").order_by("name")
             ],
+            # Filter options only list values that occur in tickets this user can see.
+            "filter_departments": list(
+                Department.objects.filter(tickets__in=visible).distinct().order_by("name").values("id", "name")
+            ),
             "clients": list(
                 Client.objects.filter(offices__tickets__in=visible).distinct().order_by("name").values("id", "name")
             ),

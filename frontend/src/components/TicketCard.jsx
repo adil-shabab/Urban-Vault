@@ -1,49 +1,86 @@
-import { Avatar, Box, Button, Chip, Paper, Stack, Typography } from "@mui/material";
+import { faBuilding, faLayerGroup } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Avatar, Box, CardActionArea, Paper, Stack, Tooltip, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
-import { formatDateTime, initials, issueSummary } from "../utils/format";
+import { departmentIcon } from "../icons";
+import { tokens } from "../theme";
+import { formatDateTime, initials, issueSummary, timeAgo } from "../utils/format";
+import IssueBadge from "./IssueBadge";
 import StatusChip, { ActionRequiredChip } from "./StatusChip";
+
+function Meta({ icon, children }) {
+  return (
+    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: "text.secondary", fontSize: 13.5, minWidth: 0 }}>
+      <FontAwesomeIcon icon={icon} style={{ width: 13 }} />
+      <Box component="span" sx={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        {children}
+      </Box>
+    </Stack>
+  );
+}
 
 export default function TicketCard({ ticket }) {
   const floors = ticket.floors.map((f) => f.label).join(", ");
+  const statusColor = tokens.status[ticket.status];
   return (
-    <Paper component="article" sx={{ p: 2 }} aria-label={`Ticket ${ticket.code}`}>
-      <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between">
-        <Box sx={{ minWidth: 0 }}>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mb={0.5}>
-            <Typography variant="subtitle1" fontWeight={700} noWrap>
-              {issueSummary(ticket.issues)}
-            </Typography>
-            {ticket.action_required && <ActionRequiredChip />}
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            {ticket.office.label}
-            {floors && ` (${floors})`} · {ticket.department.name}
-          </Typography>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={1}>
-            <Chip size="small" label={`#${ticket.code}`} />
-            <StatusChip status={ticket.status} label={ticket.status_label} />
-            <Typography variant="caption" color="text.secondary">
-              Created {formatDateTime(ticket.created_at)} by {ticket.created_by.name}
-            </Typography>
-          </Stack>
-        </Box>
-        <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" flexShrink={0}>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Avatar sx={{ width: 32, height: 32, fontSize: 13 }}>{initials(ticket.current_assignee.name)}</Avatar>
-            <Box>
-              <Typography variant="body2" fontWeight={600} lineHeight={1.2}>
+    <Paper
+      component="article"
+      variant="outlined"
+      aria-label={`Ticket ${ticket.code}`}
+      sx={{
+        overflow: "hidden",
+        borderLeft: `4px solid ${statusColor}`,
+        ...(ticket.action_required && { borderColor: tokens.brass, borderLeftColor: statusColor, boxShadow: `0 0 0 1px ${tokens.brass}` }),
+      }}
+    >
+      <CardActionArea component={RouterLink} to={`/tickets/${ticket.id}`} sx={{ p: { xs: 1.75, sm: 2 } }}>
+        <Stack direction="row" spacing={2} alignItems="flex-start">
+          <IssueBadge name={ticket.issues[0]?.name} />
+
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 750, lineHeight: 1.3 }}>
+                {issueSummary(ticket.issues)}
+              </Typography>
+              {ticket.action_required && <ActionRequiredChip />}
+            </Stack>
+
+            <Stack direction="row" columnGap={2} rowGap={0.5} flexWrap="wrap" mt={0.5}>
+              <Meta icon={faBuilding}>{ticket.office.label}</Meta>
+              {floors && <Meta icon={faLayerGroup}>{floors}</Meta>}
+              <Meta icon={departmentIcon(ticket.department.name)}>{ticket.department.name}</Meta>
+            </Stack>
+
+            <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap mt={1.25}>
+              <StatusChip status={ticket.status} label={ticket.status_label} />
+              <Typography variant="caption" color="text.secondary">
+                <Box component="span" sx={{ fontWeight: 700, color: "text.primary" }}>
+                  #{ticket.code}
+                </Box>{" "}
+                <Tooltip title={formatDateTime(ticket.created_at)}>
+                  <span>
+                    raised {timeAgo(ticket.created_at)} by {ticket.created_by.name}
+                  </span>
+                </Tooltip>
+              </Typography>
+            </Stack>
+          </Box>
+
+          <Tooltip title={`With ${ticket.current_assignee.name} (${ticket.current_assignee.role_label})`}>
+            <Stack alignItems="center" spacing={0.5} sx={{ width: { xs: 40, sm: 96 }, flexShrink: 0 }}>
+              <Avatar sx={{ width: 36, height: 36, fontSize: 13, bgcolor: "primary.main" }}>
+                {initials(ticket.current_assignee.name)}
+              </Avatar>
+              <Typography
+                variant="caption"
+                sx={{ display: { xs: "none", sm: "block" }, textAlign: "center", lineHeight: 1.25, fontWeight: 650 }}
+              >
                 {ticket.current_assignee.name}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {ticket.current_assignee.role_label}
-              </Typography>
-            </Box>
-          </Stack>
-          <Button component={RouterLink} to={`/tickets/${ticket.id}`} variant="outlined" size="small">
-            View
-          </Button>
+            </Stack>
+          </Tooltip>
         </Stack>
-      </Stack>
+      </CardActionArea>
     </Paper>
   );
 }

@@ -190,4 +190,16 @@ def test_meta_and_quick_issues(users, api, harness_office):
     assert data["can_create"] and [o["label"] for o in data["offices"]] == ["Harness-1317"]
     quick = api(users["client.chaitanya"]).get("/api/meta/quick-issues/", {"office": harness_office.pk}).data
     assert 0 < len(quick) <= 5
-    assert api(users["worker.prakash"]).get("/api/meta/").data["can_create"] is False
+    worker_meta = api(users["worker.prakash"]).get("/api/meta/").data
+    assert worker_meta["can_create"] is False
+    assert [d["name"] for d in worker_meta["filter_departments"]] == ["Technical"]
+
+
+def test_summary_and_waiting_on_me_match_action_required(users, api):
+    poc = api(users["poc.dhananjaya"])
+    summary = poc.get(URL + "summary/").data
+    mine = poc.get(URL, {"waiting_on_me": "true", "page_size": 50}).data
+    assert summary["waiting_on_me"] == mine["count"] > 0
+    assert all(t["action_required"] for t in mine["results"])
+    assert summary["open"] + summary["closed"] == poc.get(URL).data["count"]
+    assert api(users["client.chaitanya"]).get(URL + "summary/").data["waiting_on_me"] == 0
