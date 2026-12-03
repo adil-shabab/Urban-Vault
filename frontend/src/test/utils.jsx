@@ -13,8 +13,10 @@ export const USERS = {
 
 /** Render inside every provider the app uses, logged in as `user`. */
 export function renderWithProviders(ui, { user = USERS.client } = {}) {
-  localStorage.setItem("uv_token", "test-token");
-  localStorage.setItem("uv_user", JSON.stringify(user));
+  if (user) {
+    localStorage.setItem("uv_token", "test-token");
+    localStorage.setItem("uv_user", JSON.stringify(user));
+  }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
