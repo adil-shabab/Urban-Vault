@@ -12,7 +12,7 @@ export const USERS = {
 };
 
 /** Render inside every provider the app uses, logged in as `user`. */
-export function renderWithProviders(ui, { user = USERS.client } = {}) {
+export function renderWithProviders(ui, { user = USERS.client, route = "/" } = {}) {
   if (user) {
     localStorage.setItem("uv_token", "test-token");
     localStorage.setItem("uv_user", JSON.stringify(user));
@@ -21,7 +21,7 @@ export function renderWithProviders(ui, { user = USERS.client } = {}) {
   return render(
     <QueryClientProvider client={client}>
       <ThemeProvider theme={theme}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[route]}>
           <AuthProvider>{ui}</AuthProvider>
         </MemoryRouter>
       </ThemeProvider>

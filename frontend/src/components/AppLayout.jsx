@@ -22,6 +22,7 @@ import { useSummary } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { issueIcon, ROLE_META } from "../icons";
 import { useRecentTickets } from "../utils/recent";
+import { canBeWaitedOn } from "../utils/roles";
 import { tokens } from "../theme";
 import { CreateTicketProvider, useCreateTicketDialog } from "./CreateTicketContext";
 import { ShortcutsDialog, useKeyboardShortcuts } from "./KeyboardShortcuts";
@@ -33,7 +34,7 @@ const SIDEBAR = 248;
 function useNavItems() {
   const { user } = useAuth();
   const summary = useSummary();
-  const staff = user.role === "DEPT_POC" || user.role === "WORKER";
+  const staff = canBeWaitedOn(user.role);
   return [
     { to: "/dashboard", label: "Dashboard", icon: faGauge, match: (p) => p.startsWith("/dashboard") },
     {
@@ -247,7 +248,7 @@ function Sidebar({ onShowShortcuts }) {
           startIcon={<FontAwesomeIcon icon={faArrowRightFromBracket} />}
           sx={{ mt: 1.25, color: "text.primary", bgcolor: "#fff", border: `1px solid ${tokens.line}`, "&:hover": { bgcolor: "#fff", borderColor: tokens.ink } }}
         >
-          Switch user
+          Sign out
         </Button>
       </Paper>
     </Box>
@@ -257,7 +258,7 @@ function Sidebar({ onShowShortcuts }) {
 function MobileTopBar() {
   const { user, logout } = useAuth();
   const summary = useSummary();
-  const staff = user.role === "DEPT_POC" || user.role === "WORKER";
+  const staff = canBeWaitedOn(user.role);
   return (
     <AppBar position="sticky" elevation={0} color="inherit" sx={{ display: { md: "none" }, bgcolor: "rgba(255,255,255,.92)", backdropFilter: "blur(8px)", borderBottom: `1px solid ${tokens.line}` }}>
       <Toolbar sx={{ gap: 1, minHeight: 58 }}>
@@ -273,8 +274,8 @@ function MobileTopBar() {
             </IconButton>
           </Tooltip>
         )}
-        <Tooltip title="Switch user">
-          <IconButton color="inherit" onClick={logout} aria-label="Switch user">
+        <Tooltip title="Sign out">
+          <IconButton color="inherit" onClick={logout} aria-label="Sign out">
             <FontAwesomeIcon icon={faArrowRightFromBracket} />
           </IconButton>
         </Tooltip>

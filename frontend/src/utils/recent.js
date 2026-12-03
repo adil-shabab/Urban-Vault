@@ -28,6 +28,15 @@ export function rememberTicket(userId, ticket) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** Drop a ticket the user can no longer open (e.g. a department head forwarded it to another team). */
+export function forgetTicket(userId, ticketId) {
+  const list = read(userId);
+  const next = list.filter((t) => String(t.id) !== String(ticketId));
+  if (next.length === list.length) return;
+  localStorage.setItem(key(userId), JSON.stringify(next));
+  window.dispatchEvent(new Event(EVENT));
+}
+
 function subscribe(callback) {
   window.addEventListener(EVENT, callback);
   window.addEventListener("storage", callback); // other tabs

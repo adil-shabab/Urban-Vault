@@ -19,7 +19,7 @@ import CommentBox from "../components/CommentBox";
 import SectionCard from "../components/layout/SectionCard";
 import { useToast } from "../components/ToastContext";
 import { useAuth } from "../auth/AuthContext";
-import { rememberTicket } from "../utils/recent";
+import { forgetTicket, rememberTicket } from "../utils/recent";
 import IssueBadge from "../components/IssueBadge";
 import StatusChip, { ActionRequiredChip } from "../components/StatusChip";
 import StatusRail from "../components/StatusRail";
@@ -59,6 +59,10 @@ export default function TicketDetailPage() {
   useEffect(() => {
     if (loaded) rememberTicket(user.id, loaded);
   }, [loaded, user.id]);
+  const lostAccess = ticketQuery.error?.status === 404;
+  useEffect(() => {
+    if (lostAccess) forgetTicket(user.id, id);
+  }, [lostAccess, user.id, id]);
 
   if (ticketQuery.isPending) {
     return (

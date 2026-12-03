@@ -36,6 +36,7 @@ import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import PageHeader from "../components/layout/PageHeader";
+import { canBeWaitedOn, filterKeysFor, openStagesFor } from "../utils/roles";
 import { SEARCH_INPUT_ID } from "../components/KeyboardShortcuts";
 import { STATUS_TEXT } from "../components/StatusChip";
 import TicketCard from "../components/TicketCard";
@@ -154,11 +155,14 @@ export default function TicketListPage() {
   // The URL is the single source of truth for list state (shareable, survives refresh/back).
   const tab = params.get("tab") || "open";
   const status = params.get("status") || "";
-  const waitingOnMe = params.get("waiting_on_me") === "true";
+  const canBeWaitedOnMe = canBeWaitedOn(user.role);
+  // Clients and facility managers never have tickets waiting on them, so ignore a stray ?waiting_on_me=true.
+  const waitingOnMe = canBeWaitedOnMe && params.get("waiting_on_me") === "true";
   const page = Number(params.get("page") || 1);
   const ordering = params.get("ordering") || "-created_at";
   const search = params.get("search") || "";
-  const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || ""]));
+  // Only the filters this role can see are applied, so an old link can never filter by something invisible.
+  const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, filterKeysFor(user.role).includes(k) ? params.get(k) || "" : ""]));
 
   const update = (changes, { resetPage = true } = {}) => {
     const next = new URLSearchParams(params);
@@ -188,10 +192,16 @@ export default function TicketListPage() {
     page_size: PAGE_SIZE,
     ...filters,
   });
+  // Tickets can drop off while you're on a later page (resolved, forwarded); go back to page 1 instead of an error.
+  const pageGone = page > 1 && query.error?.status === 404;
+  useEffect(() => {
+    if (pageGone) update({ page: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageGone]);
+
   const m = meta.data;
   const s = summary.data;
   const totalPages = query.data ? Math.max(1, Math.ceil(query.data.count / PAGE_SIZE)) : 1;
-  const canBeWaitedOn = user.role === "DEPT_POC" || user.role === "WORKER";
 
   const filterDefs = [
     { key: "client", label: "Client", icon: faBuilding, options: (m?.clients || []).map((c) => ({ value: c.id, label: c.name })) },
@@ -202,7 +212,9 @@ export default function TicketListPage() {
       icon: faBuildingUser,
       options: (m?.facility_managers || []).map((u) => ({ value: u.id, label: u.name })),
     },
-  ].filter((f) => f.options.length > 1 || filters[f.key]); // a filter with one option is noise
+  ]
+    .filter((f) => filterKeysFor(user.role).includes(f.key)) // only filters that make sense for this role
+    .filter((f) => f.options.length > 1 || filters[f.key]); // a filter with one option is noise
 
   const filterCount = filterDefs.filter((f) => filters[f.key]).length;
   const activeChips = [
@@ -216,9 +228,9 @@ export default function TicketListPage() {
 
   const viewIsActive = (v) => v.tab === tab && (v.status || "") === status && Boolean(v.waiting) === waitingOnMe;
   const views = [
-    canBeWaitedOn && { tab: "open", waiting: true, label: "Waiting on you", icon: faBell, color: tokens.accent, count: s?.waiting_on_me, highlight: true },
+    canBeWaitedOnMe && { tab: "open", waiting: true, label: "Waiting on you", icon: faBell, color: tokens.accent, count: s?.waiting_on_me, highlight: true },
     { tab: "open", label: "All open", icon: faSitemap, color: tokens.ink, count: s?.open },
-    ...["PENDING_ASSIGNMENT", "PENDING_ASSESSMENT", "PENDING_POC_REVIEW"].map((st) => ({
+    ...openStagesFor(user.role).map((st) => ({
       tab: "open",
       status: st,
       label: STATUS_TEXT[st],
@@ -342,7 +354,7 @@ export default function TicketListPage() {
         )}
       </Paper>
 
-      {query.isError && (
+      {query.isError && !pageGone && (
         <Alert
           severity="error"
           action={

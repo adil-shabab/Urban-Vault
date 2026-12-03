@@ -4,10 +4,10 @@ import { STATUS_ICONS } from "../../icons";
 import { tokens } from "../../theme";
 import { STATUS_TEXT } from "../StatusChip";
 
-const STAGES = ["PENDING_ASSIGNMENT", "PENDING_ASSESSMENT", "PENDING_POC_REVIEW"];
+const ALL_STAGES = ["PENDING_ASSIGNMENT", "PENDING_ASSESSMENT", "PENDING_POC_REVIEW"];
 
 /** Open tickets split by stage. Status colours always come with icon + label + number. */
-export default function StageBar({ byStatus, onSelect }) {
+export default function StageBar({ byStatus, onSelect, stages: STAGES = ALL_STAGES }) {
   const total = STAGES.reduce((sum, s) => sum + (byStatus[s] || 0), 0);
   if (!total) {
     return (

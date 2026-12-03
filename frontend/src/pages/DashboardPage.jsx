@@ -12,6 +12,7 @@ import { Alert, Box, Button, ButtonBase, Skeleton, Stack, Tooltip, Typography } 
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useDashboard, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
+import { canBeWaitedOn, openStagesFor } from "../utils/roles";
 import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import { BarList, TrendBars } from "../components/dashboard/charts";
 import StageBar from "../components/dashboard/StageBar";
@@ -153,7 +154,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const { canCreate } = useCreateTicketDialog();
   const dash = useDashboard();
-  const staff = user.role === "DEPT_POC" || user.role === "WORKER";
+  const staff = canBeWaitedOn(user.role);
   // Staff see what's waiting on them; clients/FMs see the open tickets that have waited longest.
   const attention = useTickets(
     staff ? { waiting_on_me: "true", ordering: "created_at", page_size: 5 } : { tab: "open", ordering: "created_at", page_size: 5 },
@@ -234,7 +235,7 @@ export default function DashboardPage() {
       {/* Breakdowns + activity */}
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" } }}>
         <SectionCard title="Open tickets by stage">
-          {d ? <StageBar byStatus={d.by_status} onSelect={(s) => navigate(`/tickets?status=${s}`)} /> : <Skeleton variant="rounded" height={150} />}
+          {d ? <StageBar byStatus={d.by_status} stages={openStagesFor(user.role)} onSelect={(s) => navigate(`/tickets?status=${s}`)} /> : <Skeleton variant="rounded" height={150} />}
         </SectionCard>
         <SectionCard title={user.role === "DEPT_POC" || user.role === "WORKER" ? "Most reported issues" : "Open tickets by team"}>
           {!d ? (
