@@ -37,7 +37,7 @@ function ActivityItem({ item, last }) {
   const name = item.actor ? item.actor.name : "System";
   const isComment = item.is_comment;
   return (
-    <Stack direction="row" spacing={1.75} component="li" sx={{ listStyle: "none", position: "relative", pb: last ? 0 : 2.5 }}>
+    <Stack direction="row" spacing={1.75} useFlexGap component="li" sx={{ listStyle: "none", position: "relative", pb: last ? 0 : 2.5 }}>
       {!last && <Box aria-hidden sx={{ position: "absolute", left: 17, top: 38, bottom: 0, width: 2, bgcolor: tokens.line }} />}
       <Box
         aria-hidden
@@ -108,7 +108,7 @@ export default function ActivityTimeline({ activities }) {
       </Tabs>
       {items.length === 0 ? (
         <Typography color="text.secondary" variant="body2">
-          {tab === "comments" ? "No comments yet. Use the box below to add one." : "No activity yet."}
+          {tab === "comments" ? "No comments yet. Write one above." : "No activity yet."}
         </Typography>
       ) : (
         <Box component="ol" sx={{ p: 0, m: 0 }} aria-label="Activity">

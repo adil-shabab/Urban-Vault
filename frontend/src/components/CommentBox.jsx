@@ -1,6 +1,6 @@
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Alert, Avatar, Box, Button, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTicketAction } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -15,11 +15,10 @@ export default function CommentBox({ ticketId }) {
     action.mutate({ text }, { onSuccess: () => setText("") });
   };
   return (
-    <Paper
-      variant="outlined"
+    <Box
       component="form"
       onSubmit={(e) => (e.preventDefault(), post())}
-      sx={{ position: "sticky", bottom: 12, p: 1.25, zIndex: 2, boxShadow: "0 8px 24px rgba(23,34,59,.10)" }}
+      sx={{ p: 1.5, borderRadius: "12px", bgcolor: "background.default", border: 1, borderColor: "divider" }}
     >
       {action.error && (
         <Alert severity="error" sx={{ mb: 1 }}>
@@ -56,6 +55,6 @@ export default function CommentBox({ ticketId }) {
           {action.isPending ? "Posting…" : "Post"}
         </Button>
       </Stack>
-    </Paper>
+    </Box>
   );
 }

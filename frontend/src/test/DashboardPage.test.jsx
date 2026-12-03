@@ -37,12 +37,13 @@ describe("DashboardPage", () => {
     expect(tile).toHaveAttribute("href", "/tickets?waiting_on_me=true");
     expect(screen.getByText("1.3d")).toBeInTheDocument(); // 30 hours -> days
     expect(screen.getByRole("link", { name: /Open my queue/ })).toBeInTheDocument();
+    expect(screen.getByText(/busiest day 2/)).toBeInTheDocument();
     const table = screen.getByRole("table", { name: /Tickets raised per day/ });
     expect(within(table).getAllByRole("row")).toHaveLength(14);
     expect(await screen.findByText("You're all caught up")).toBeInTheDocument();
   });
 
-  it("clients see open tickets and can raise a ticket from the dashboard", async () => {
+  it("clients see open tickets and team breakdown, without the staff queue button", async () => {
     mockFetch(routes(true));
     renderWithProviders(
       <CreateTicketProvider>
@@ -51,7 +52,7 @@ describe("DashboardPage", () => {
     );
     expect(await screen.findByText("Open tickets")).toBeInTheDocument();
     expect(screen.queryByText("Waiting on you")).not.toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Raise a ticket" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Open my queue/ })).not.toBeInTheDocument();
     expect(screen.getByText("Open tickets by team")).toBeInTheDocument();
   });
 });

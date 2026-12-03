@@ -309,14 +309,14 @@ export default function TicketActions({ ticket, departments = [], onForwarded = 
       aria-label="Next step"
       sx={{ overflow: "hidden", ...(yourTurn && { borderColor: tokens.brass, boxShadow: `0 0 0 1px ${tokens.brass}` }) }}
     >
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: 2, py: 1.25, bgcolor: yourTurn ? tokens.brassSoft : tokens.concrete }}>
+      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: yourTurn ? tokens.brassSoft : tokens.concrete }}>
         <FontAwesomeIcon icon={yourTurn ? faBell : faHourglassHalf} color={yourTurn ? tokens.brass : tokens.muted} />
         <Typography variant="subtitle2" fontWeight={800}>
           {yourTurn ? "Your next step" : "Where this stands"}
         </Typography>
       </Stack>
 
-      <Box sx={{ p: 2 }}>
+      <Box sx={{ p: { xs: 2, md: 3 } }}>
         {open === null && (
           <Stack spacing={1.5}>
             <Typography variant="body2" color="text.secondary">

@@ -1,11 +1,22 @@
-import { faArrowLeft, faBuilding, faCircleCheck, faLayerGroup, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowLeft,
+  faBuilding,
+  faCircleCheck,
+  faCircleExclamation,
+  faClipboardCheck,
+  faClockRotateLeft,
+  faLayerGroup,
+  faRotateRight,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Alert, Avatar, Box, Button, Paper, Skeleton, Snackbar, Stack, Tooltip, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Skeleton, Snackbar, Stack, Tooltip, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMeta, useTicket } from "../api/hooks";
 import ActivityTimeline from "../components/ActivityTimeline";
 import CommentBox from "../components/CommentBox";
+import SectionCard from "../components/layout/SectionCard";
 import IssueBadge from "../components/IssueBadge";
 import StatusChip, { ActionRequiredChip } from "../components/StatusChip";
 import StatusRail from "../components/StatusRail";
@@ -33,19 +44,6 @@ function Person({ label, person, highlight }) {
   );
 }
 
-function Card({ title, children, ...rest }) {
-  return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 } }} {...rest}>
-      {title && (
-        <Typography variant="h6" component="h2" mb={1.5}>
-          {title}
-        </Typography>
-      )}
-      {children}
-    </Paper>
-  );
-}
-
 export default function TicketDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -68,7 +66,7 @@ export default function TicketDetailPage() {
   if (ticketQuery.isError) {
     const notFound = ticketQuery.error.status === 404;
     return (
-      <Card>
+      <SectionCard>
         <Stack spacing={1.5} alignItems="flex-start">
           <Typography variant="h5">{notFound ? "This ticket isn't available" : "Couldn't load this ticket"}</Typography>
           <Typography color="text.secondary">
@@ -87,7 +85,7 @@ export default function TicketDetailPage() {
             )}
           </Stack>
         </Stack>
-      </Card>
+      </SectionCard>
     );
   }
 
@@ -101,7 +99,7 @@ export default function TicketDetailPage() {
       </Button>
 
       {/* Hero: what, where, and where it is in its journey */}
-      <Card component="header">
+      <SectionCard component="header">
         <Stack direction="row" spacing={2} alignItems="flex-start">
           <IssueBadge name={t.issues[0]?.name} size={56} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -115,7 +113,7 @@ export default function TicketDetailPage() {
             <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "1.4rem", sm: "1.75rem" }, mt: 0.5 }}>
               {issueSummary(t.issues)}
             </Typography>
-            <Stack direction="row" columnGap={2.5} rowGap={0.5} flexWrap="wrap" mt={0.75} sx={{ color: "text.secondary", fontSize: 14 }}>
+            <Stack direction="row" columnGap={2.5} rowGap={0.5} flexWrap="wrap" mt={1} sx={{ color: "text.secondary", fontSize: 14, "& > span": { display: "inline-flex", alignItems: "center", gap: 0.75 } }}>
               <span>
                 <FontAwesomeIcon icon={faBuilding} /> {t.office.label}
               </span>
@@ -136,9 +134,9 @@ export default function TicketDetailPage() {
         <Box sx={{ mt: 3 }}>
           <StatusRail status={t.status} />
         </Box>
-      </Card>
+      </SectionCard>
 
-      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { md: "minmax(0, 1fr) 340px" }, alignItems: "start" }}>
+      <Box sx={{ display: "grid", gap: { xs: 2, md: 3 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 340px" }, alignItems: "start" }}>
         {/* Sidebar first in the DOM on mobile so the next step is visible without scrolling */}
         <Stack spacing={2} sx={{ order: { md: 2 }, position: { md: "sticky" }, top: { md: 24 } }}>
           <TicketActions
@@ -147,7 +145,7 @@ export default function TicketDetailPage() {
             onNotify={setToast}
             onForwarded={(message) => navigate("/tickets", { replace: true, state: { toast: message } })}
           />
-          <Card title="People">
+          <SectionCard title="People" icon={faUsers}>
             <Stack spacing={1.5}>
               <Person label="Currently with" person={t.current_assignee} highlight />
               <Person label="Raised by" person={t.created_by} />
@@ -155,11 +153,11 @@ export default function TicketDetailPage() {
               {t.assigned_worker && <Person label="Technician" person={t.assigned_worker} />}
               <Person label="Facility manager" person={t.facility_manager} />
             </Stack>
-          </Card>
+          </SectionCard>
         </Stack>
 
         <Stack spacing={2} sx={{ order: { md: 1 }, minWidth: 0 }}>
-          <Card title="What's wrong">
+          <SectionCard title="What's wrong" icon={faCircleExclamation}>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={1.5}>
               {t.issues.map((issue) => (
                 <Box key={issue.id} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, px: 1.25, py: 0.5, borderRadius: "8px", bgcolor: tokens.concrete, fontSize: 14, fontWeight: 650 }}>
@@ -170,10 +168,10 @@ export default function TicketDetailPage() {
             <Typography sx={{ whiteSpace: "pre-wrap", maxWidth: "70ch" }} color={t.description ? "text.primary" : "text.secondary"}>
               {t.description || "No extra details were added."}
             </Typography>
-          </Card>
+          </SectionCard>
 
           {t.assessments.length > 0 && (
-            <Card title="Technician's report">
+            <SectionCard title="Technician's report" icon={faClipboardCheck}>
               <Stack spacing={1.5}>
                 {t.assessments.map((a) => (
                   <Box key={a.id} sx={{ pl: 1.5, borderLeft: `3px solid ${tokens.status.PENDING_POC_REVIEW}` }}>
@@ -187,14 +185,15 @@ export default function TicketDetailPage() {
                   </Box>
                 ))}
               </Stack>
-            </Card>
+            </SectionCard>
           )}
 
-          <Card title="Activity">
-            <ActivityTimeline activities={t.activities} />
-          </Card>
-
-          <CommentBox ticketId={t.id} />
+          <SectionCard title="Activity" icon={faClockRotateLeft}>
+            <CommentBox ticketId={t.id} />
+            <Box sx={{ mt: 2.5 }}>
+              <ActivityTimeline activities={t.activities} />
+            </Box>
+          </SectionCard>
         </Stack>
       </Box>
 

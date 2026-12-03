@@ -11,20 +11,22 @@ const weekdayFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "nu
 /** Vertical bars: tickets raised per day. */
 export function TrendBars({ data, height: fixedHeight }) {
   const height = fixedHeight ?? (typeof window !== "undefined" && window.innerWidth < 600 ? 150 : 210);
-  const max = Math.max(1, ...data.map((d) => d.count));
+  const max = Math.max(...data.map((d) => d.count));
+  // A "nice" scale top: even numbers, so the middle gridline is a whole number.
+  const top = max <= 1 ? 1 : max % 2 ? max + 1 : max;
   const total = data.reduce((sum, d) => sum + d.count, 0);
   return (
     <Box>
       <Stack direction="row" alignItems="baseline" spacing={1} mb={1.5}>
         <Typography sx={{ fontSize: 26, fontWeight: 800, lineHeight: 1 }}>{total}</Typography>
         <Typography variant="body2" color="text.secondary">
-          raised in the last 14 days, busiest day {max}
+          raised in the last 14 days{max ? `, busiest day ${max}` : ""}
         </Typography>
       </Stack>
       <Box sx={{ display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 1 }}>
       <Stack aria-hidden justifyContent="space-between" sx={{ height, color: "text.secondary", fontSize: 11, textAlign: "right", mt: "-6px", mb: "-6px" }}>
-        <span>{max}</span>
-        <span>{max > 1 ? Math.round(max / 2) : ""}</span>
+        <span>{top}</span>
+        <span>{top > 1 ? top / 2 : ""}</span>
         <span>0</span>
       </Stack>
       <Box
@@ -51,7 +53,7 @@ export function TrendBars({ data, height: fixedHeight }) {
                   sx={{
                     width: "70%",
                     maxWidth: 22,
-                    height: `${(d.count / max) * 100}%`,
+                    height: `${(d.count / top) * 100}%`,
                     minHeight: d.count ? 4 : 0,
                     bgcolor: tokens.ink,
                     borderRadius: "4px 4px 0 0",

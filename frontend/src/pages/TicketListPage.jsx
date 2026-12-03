@@ -35,6 +35,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { useMeta, useSummary, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { useCreateTicketDialog } from "../components/CreateTicketContext";
+import PageHeader from "../components/layout/PageHeader";
 import { STATUS_TEXT } from "../components/StatusChip";
 import TicketCard from "../components/TicketCard";
 import { STATUS_ICONS } from "../icons";
@@ -59,8 +60,9 @@ function Counter({ icon, label, count, color, active, onClick, highlight }) {
       sx={{
         flex: "1 0 150px",
         justifyContent: "flex-start",
+        alignItems: "flex-start", // numbers line up even when a label wraps
         gap: 1.5,
-        p: 1.5,
+        p: 2,
         borderRadius: "14px",
         border: "1.5px solid",
         borderColor: active ? color : highlight ? tokens.brass : "divider",
@@ -241,22 +243,13 @@ export default function TicketListPage() {
   })();
 
   return (
-    <Stack spacing={2.5}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between" alignItems={{ sm: "flex-end" }}>
-        <Box>
-          <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" } }}>
-            {waitingOnMe ? "Waiting on you" : "Tickets"}
-          </Typography>
-          <Typography color="text.secondary">{SUBTITLES[user.role]?.(user)}</Typography>
-        </Box>
-        {m?.can_create && (
-          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={openCreate}>
-            Raise a ticket
-          </Button>
-        )}
-      </Stack>
+    <Stack spacing={{ xs: 2.5, md: 3 }}>
+      <PageHeader
+        title={waitingOnMe ? "Waiting on you" : "Tickets"}
+        subtitle={SUBTITLES[user.role]?.(user)}
+      />
 
-      <Box sx={{ display: "flex", gap: 1.25, overflowX: "auto", pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }} role="group" aria-label="Ticket views">
+      <Box sx={{ display: "flex", gap: 1.5, overflowX: "auto", pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }} role="group" aria-label="Ticket views">
         {views.map((v) => (
           <Counter
             key={v.label}
@@ -267,8 +260,8 @@ export default function TicketListPage() {
         ))}
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 1.5 }}>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} alignItems={{ md: "center" }}>
+      <Paper variant="outlined" sx={{ p: 2 }}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }}>
           <TextField
             size="small"
             placeholder="Search issues, e.g. AC or Wi-Fi"

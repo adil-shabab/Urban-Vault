@@ -5,11 +5,10 @@ import {
   faClock,
   faFlag,
   faInbox,
-  faPlus,
   faRotateRight,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Alert, Box, Button, ButtonBase, Paper, Skeleton, Stack, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Button, ButtonBase, Skeleton, Stack, Tooltip, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useDashboard, useTickets } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -17,6 +16,8 @@ import { useCreateTicketDialog } from "../components/CreateTicketContext";
 import { BarList, TrendBars } from "../components/dashboard/charts";
 import StageBar from "../components/dashboard/StageBar";
 import IssueBadge from "../components/IssueBadge";
+import PageHeader from "../components/layout/PageHeader";
+import SectionCard from "../components/layout/SectionCard";
 import StatusChip from "../components/StatusChip";
 import { ACTIVITY_ICONS, departmentIcon, issueIcon } from "../icons";
 import { tokens } from "../theme";
@@ -32,20 +33,6 @@ const ACTIVITY_VERBS = {
   RESOLVED: "resolved",
   COMMENTED: "commented on",
 };
-
-function Panel({ title, action, children, sx }) {
-  return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, display: "flex", flexDirection: "column", ...sx }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2} spacing={1}>
-        <Typography variant="h6" component="h2">
-          {title}
-        </Typography>
-        {action}
-      </Stack>
-      <Box sx={{ flex: 1 }}>{children}</Box>
-    </Paper>
-  );
-}
 
 function StatTile({ icon, value, label, hint, accent, to }) {
   const content = (
@@ -177,7 +164,7 @@ const formatHours = (h) => (h == null ? "–" : h < 24 ? `${Math.round(h)}h` : `
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { canCreate, openCreate } = useCreateTicketDialog();
+  const { canCreate } = useCreateTicketDialog();
   const dash = useDashboard();
   const staff = user.role === "DEPT_POC" || user.role === "WORKER";
   // Staff see what's waiting on them; clients/FMs see the open tickets that have waited longest.
@@ -202,33 +189,23 @@ export default function DashboardPage() {
   }
 
   return (
-    <Stack spacing={3}>
-      {/* Header */}
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between" alignItems={{ sm: "flex-end" }}>
-        <Box>
-          <Typography variant="body2" color="text.secondary" fontWeight={650}>
-            {todayFmt.format(new Date())}
-          </Typography>
-          <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "1.75rem", md: "2.2rem" }, mt: 0.25 }}>
-            {greeting()}, {user.name.split(" ")[0]}
-          </Typography>
-          <Typography color="text.secondary" mt={0.5}>
-            {subtitle}
-          </Typography>
-        </Box>
-        {canCreate ? (
-          <Button variant="contained" size="large" startIcon={<FontAwesomeIcon icon={faPlus} />} onClick={openCreate}>
-            Raise a ticket
-          </Button>
-        ) : (
-          <Button component={RouterLink} to="/tickets?waiting_on_me=true" variant="contained" size="large" endIcon={<FontAwesomeIcon icon={faArrowRight} />}>
-            Open my queue
-          </Button>
-        )}
-      </Stack>
+    <Stack spacing={{ xs: 2.5, md: 3 }}>
+      <PageHeader
+        overline={todayFmt.format(new Date())}
+        title={`${greeting()}, ${user.name.split(" ")[0]}`}
+        subtitle={subtitle}
+        actions={
+          // Clients/FMs already have "Raise a ticket" in the sidebar (desktop) and tab bar (mobile).
+          !canCreate && (
+            <Button component={RouterLink} to="/tickets?waiting_on_me=true" variant="contained" size="large" endIcon={<FontAwesomeIcon icon={faArrowRight} />}>
+              Open my queue
+            </Button>
+          )
+        }
+      />
 
       {/* Stat tiles */}
-      <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" } }}>
+      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" } }}>
         {!d
           ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={92} />)
           : [
@@ -243,7 +220,7 @@ export default function DashboardPage() {
 
       {/* Attention + trend */}
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.25fr) minmax(0, 1fr)" } }}>
-        <Panel
+        <SectionCard
           title={staff ? "Needs your attention" : "Waiting the longest"}
           action={
             <Button component={RouterLink} to={staff ? "/tickets?waiting_on_me=true" : "/tickets?ordering=created_at"} size="small" endIcon={<FontAwesomeIcon icon={faArrowRight} />}>
@@ -260,19 +237,19 @@ export default function DashboardPage() {
           ) : (
             <AttentionList tickets={attention.data?.results || []} emptyText={staff ? "Nothing is waiting on you right now." : "There are no open tickets."} />
           )}
-        </Panel>
+        </SectionCard>
 
-        <Panel title="Tickets raised">
+        <SectionCard title="Tickets raised">
           {d ? <TrendBars data={d.trend} /> : <Skeleton variant="rounded" height={250} />}
-        </Panel>
+        </SectionCard>
       </Box>
 
       {/* Breakdowns + activity */}
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" } }}>
-        <Panel title="Open tickets by stage">
+        <SectionCard title="Open tickets by stage">
           {d ? <StageBar byStatus={d.by_status} onSelect={(s) => navigate(`/tickets?status=${s}`)} /> : <Skeleton variant="rounded" height={150} />}
-        </Panel>
-        <Panel title={user.role === "DEPT_POC" || user.role === "WORKER" ? "Most reported issues" : "Open tickets by team"}>
+        </SectionCard>
+        <SectionCard title={user.role === "DEPT_POC" || user.role === "WORKER" ? "Most reported issues" : "Open tickets by team"}>
           {!d ? (
             <Skeleton variant="rounded" height={150} />
           ) : staff ? (
@@ -280,8 +257,8 @@ export default function DashboardPage() {
           ) : (
             <BarList items={d.open_by_department} icon={(i) => <FontAwesomeIcon icon={departmentIcon(i.name)} />} emptyText="No open tickets." onSelect={(i) => navigate(`/tickets?department=${i.id}`)} />
           )}
-        </Panel>
-        <Panel title="Recent activity">{d ? <ActivityFeed items={d.recent_activity.slice(0, 4)} /> : <Skeleton variant="rounded" height={150} />}</Panel>
+        </SectionCard>
+        <SectionCard title="Recent activity">{d ? <ActivityFeed items={d.recent_activity.slice(0, 4)} /> : <Skeleton variant="rounded" height={150} />}</SectionCard>
       </Box>
 
     </Stack>
