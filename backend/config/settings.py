@@ -40,6 +40,9 @@ def env_list(name, default=""):
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Container health checks call the app on localhost from inside the server, so those are always allowed
+# (only processes on the same machine can reach gunicorn under these names).
+ALLOWED_HOSTS += [h for h in ("localhost", "127.0.0.1") if h not in ALLOWED_HOSTS]
 
 # Demo mode exposes the seeded-account switcher on the login screen.
 DEMO_MODE = env_bool("DEMO_MODE", True)
