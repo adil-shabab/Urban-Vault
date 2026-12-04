@@ -12,6 +12,8 @@ COPY requirements.txt requirements-dev.txt ./
 RUN pip install -r requirements-dev.txt
 
 COPY . .
+# Admin CSS/JS, served by WhiteNoise in production.
+RUN python manage.py collectstatic --noinput
 RUN chmod +x docker-entrypoint.sh && useradd --create-home app && chown -R app /app
 USER app
 

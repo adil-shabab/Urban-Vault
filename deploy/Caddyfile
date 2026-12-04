@@ -1,0 +1,14 @@
+# Public entry point. SITE_ADDRESS=":80" serves plain HTTP on the server IP; set it to a domain
+# (e.g. helpdesk.example.com) and Caddy gets and renews a free HTTPS certificate automatically.
+{$SITE_ADDRESS::80} {
+	encode gzip
+
+	@backend path /api/* /admin/* /static/* /health/
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}

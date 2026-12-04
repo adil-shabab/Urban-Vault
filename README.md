@@ -244,6 +244,22 @@ production build.
 | Frontend | CTA panel follows `allowed_actions`; create form validation; floors only for multi-floor offices; no double submit; API error handling; timeline tabs; dashboard per role; navigation per role; keyboard shortcuts (and not while typing); recently viewed |
 | Accessibility | axe-core in the test suite (structure, landmarks, headings, labels). In a real browser, axe-core was run on login, dashboard, ticket list, "waiting on you" and ticket page for all 4 roles at 1440px and 390px (34 checks): 0 violations, no horizontal overflow, no console errors. Status text colours meet WCAG AA 4.5:1; status is never shown by colour alone (icon + label). Skip link, visible focus ring, reduced-motion respected |
 
+## Live deployment (CI/CD)
+
+The demo runs on a DigitalOcean droplet and deploys itself on every push to `main`
+(`.github/workflows/deploy.yml`):
+
+1. **Test:** the CI workflow (backend on Postgres + Redis, migration check, frontend tests and build).
+2. **Build:** backend and frontend Docker images, tagged with the commit SHA, pushed to GitHub Container Registry.
+3. **Deploy:** copies `deploy/` to the server over SSH and runs `deploy/deploy.sh`: pull images, `docker compose up -d`
+   (migrations run on start), then fail the pipeline unless `/health/` answers.
+
+Production stack (`deploy/docker-compose.prod.yml`): Caddy (entry point; automatic HTTPS once a domain is set) →
+nginx serving the built React app, and gunicorn for `/api`, `/admin` and `/health/`; PostgreSQL, Redis and the
+Celery worker on the same Docker network. Static admin files are served by WhiteNoise. Server settings live in
+`~/urban-vault/.env` on the droplet (template: `deploy/env.production.example`); repository secrets hold only the SSH
+details. Roll back by re-running the Deploy workflow on an earlier commit.
+
 ## 12. Deploying on AWS (plan)
 
 * **Compute:** the same backend image on **ECS Fargate** as two services: `web` (gunicorn behind an

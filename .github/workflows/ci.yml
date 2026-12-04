@@ -1,10 +1,12 @@
-# Runs on every push and pull request: backend tests against real PostgreSQL and Redis,
+# Runs on pushes to other branches, pull requests, and as the first stage of deploy.yml: backend tests against real PostgreSQL and Redis,
 # a missing-migration check, and the frontend tests and production build.
 name: CI
 
 on:
   push:
+    branches-ignore: [main]   # main is tested by deploy.yml, which reuses this workflow
   pull_request:
+  workflow_call:
 
 jobs:
   backend:

@@ -31,7 +31,8 @@ export const setUnauthorizedHandler = (fn) => {
 };
 
 export async function api(path, { method = "GET", body, params } = {}) {
-  const url = new URL(API_BASE_URL + path);
+  // Works for an absolute base (dev: http://localhost:8000/api) and a relative one (production: /api).
+  const url = new URL(API_BASE_URL + path, window.location.origin);
   Object.entries(params || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
   });

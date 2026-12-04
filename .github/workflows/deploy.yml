@@ -1,0 +1,89 @@
+# CD: every push to main is tested, built into Docker images, pushed to GitHub Container Registry
+# (GHCR), and rolled out to the DigitalOcean droplet. Each stage runs only if the previous one passed.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   SERVER_HOST      droplet IP
+#   SERVER_USER      root
+#   SSH_PRIVATE_KEY  contents of ~/.ssh/urban_vault_digitalocean
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # "Run workflow" button: redeploy, or roll back by running it on an older commit
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false   # never interrupt a deploy halfway
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.names.outputs.backend }}
+      frontend: ${{ steps.names.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: names
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "backend=ghcr.io/$owner/uv-helpdesk-backend:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "frontend=ghcr.io/$owner/uv-helpdesk-frontend:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.names.outputs.backend }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+      - name: Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile.prod
+          push: true
+          tags: ${{ steps.names.outputs.frontend }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy compose file, proxy config and deploy script to the server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "deploy/docker-compose.prod.yml,deploy/Caddyfile,deploy/deploy.sh,deploy/env.production.example"
+          target: "~/urban-vault"
+          strip_components: 1
+      - name: Pull the new images, restart, check health
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 15m
+          script: |
+            set -e
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            BACKEND_IMAGE='${{ needs.build.outputs.backend }}' FRONTEND_IMAGE='${{ needs.build.outputs.frontend }}' sh ~/urban-vault/deploy.sh
+            docker logout ghcr.io
