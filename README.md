@@ -246,6 +246,9 @@ production build.
 
 ## Live deployment (CI/CD)
 
+**Live demo: http://168.144.26.164** (demo accounts on the sign-in page). Full details:
+[docs/DIGITALOCEAN_DEPLOYMENT_NOTE.md](docs/DIGITALOCEAN_DEPLOYMENT_NOTE.md).
+
 The demo runs on a DigitalOcean droplet and deploys itself on every push to `main`
 (`.github/workflows/deploy.yml`):
 
@@ -261,6 +264,10 @@ Celery worker on the same Docker network. Static admin files are served by White
 details. Roll back by re-running the Deploy workflow on an earlier commit.
 
 ## 12. Deploying on AWS (plan)
+
+The full AWS deployment note (architecture, services, secrets, static/media, Celery worker, scaling, CI/CD,
+monitoring, failure recovery and cost) is in [docs/AWS_DEPLOYMENT_NOTE.md](docs/AWS_DEPLOYMENT_NOTE.md). Summary:
+
 
 * **Compute:** the same backend image on **ECS Fargate** as two services: `web` (gunicorn behind an
   **Application Load Balancer**, HTTPS via ACM) and `worker` (Celery). Each scales on its own (web on CPU/requests,
