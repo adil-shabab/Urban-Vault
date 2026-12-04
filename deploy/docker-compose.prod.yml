@@ -1,5 +1,7 @@
 # Production stack for one server. Images are built by GitHub Actions and pulled from GHCR;
 # nothing is built on the server. Started by deploy.sh (called from .github/workflows/deploy.yml).
+# Tuned for a small demo droplet (512 MB RAM + 2 GB swap): small Postgres buffers, two gunicorn
+# workers that recycle, and a single-process Celery worker.
 
 x-backend: &backend
   image: ${BACKEND_IMAGE}
@@ -18,6 +20,7 @@ services:
   db:
     image: postgres:16-alpine
     env_file: .env
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30", "-c", "work_mem=2MB", "-c", "maintenance_work_mem=16MB"]
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -42,7 +45,8 @@ services:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
       RUN_MIGRATIONS: "1"   # migrate (and seed demo data the first time) before gunicorn starts
-    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "2",
+              "--max-requests", "500", "--max-requests-jitter", "50", "--access-logfile", "-"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
       interval: 10s
@@ -52,7 +56,8 @@ services:
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--concurrency=2"]
+    # solo pool = one process; retries with countdown still work (the worker holds them until due)
+    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--pool=solo"]
     depends_on:
       backend:
         condition: service_healthy   # migrations have run before the worker starts
